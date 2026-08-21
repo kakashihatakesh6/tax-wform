@@ -506,7 +506,7 @@ export default function FormCanvas({
 
 function W9SvgTemplate() {
   return (
-    <svg width="680" height="880" viewBox="0 0 680 880" fill="none" xmlns="http://www.w3.org/2000/svg" className="border border-slate-300">
+    <svg id="tax-form-svg" width="680" height="880" viewBox="0 0 680 880" fill="none" xmlns="http://www.w3.org/2000/svg" className="border border-slate-300">
       <rect width="680" height="880" fill="white" />
       {/* Top segment header */}
       <rect x="20" y="20" width="640" height="80" fill="#f8fafc" stroke="#000" strokeWidth="1.5" />
@@ -586,7 +586,7 @@ function W9SvgTemplate() {
 
 function Form1040SvgTemplate() {
   return (
-    <svg width="680" height="880" viewBox="0 0 680 880" fill="none" xmlns="http://www.w3.org/2000/svg" className="border border-slate-300">
+    <svg id="tax-form-svg" width="680" height="880" viewBox="0 0 680 880" fill="none" xmlns="http://www.w3.org/2000/svg" className="border border-slate-300">
       <rect width="680" height="880" fill="white" />
       {/* Top Segment Header */}
       <rect x="20" y="20" width="640" height="80" fill="#f8fafc" stroke="#000" strokeWidth="1.5" />

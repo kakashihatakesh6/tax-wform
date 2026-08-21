@@ -5,7 +5,7 @@ import FormCanvas from '../components/FormCanvas';
 import JSONPayloadEditor from '../components/JSONPayloadEditor';
 import InspectorSidebar from '../components/InspectorSidebar';
 import CodeGenerator from '../components/CodeGenerator';
-import { extractPaths } from '../utils/pathResolver';
+import { extractPaths, resolvePath } from '../utils/pathResolver';
 import { Layers, FileJson, FileText, Download, Upload, HelpCircle, Code } from 'lucide-react';
 
 interface Annotation {
@@ -276,6 +276,299 @@ export default function Home() {
     URL.revokeObjectURL(url);
   };
 
+  // Safe path resolving + format application helper for PDF/Word export
+  const getRenderValue = (ann: Annotation): string => {
+    const rawValue = resolvePath(jsonData, ann.binding.path) ?? ann.binding.defaultValue ?? '';
+    if (ann.formatting.type === 'boolean') {
+      return rawValue ? 'X' : '';
+    }
+    
+    let str = String(rawValue);
+
+    if (ann.formatting.type === 'currency') {
+      const num = parseFloat(str) || 0;
+      if (ann.formatting.roundToWholeNumber) {
+        return `$${Math.round(num).toLocaleString()}`;
+      }
+      return `$${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    if (ann.formatting.type === 'ssn') {
+      const clean = str.replace(/\D/g, '');
+      if (ann.formatting.combSpacing?.enabled) {
+        return clean;
+      }
+      return clean.length === 9 ? `${clean.slice(0, 3)}-${clean.slice(3, 5)}-${clean.slice(5)}` : str;
+    }
+
+    if (ann.formatting.type === 'ein') {
+      const clean = str.replace(/\D/g, '');
+      if (ann.formatting.combSpacing?.enabled) {
+        return clean;
+      }
+      return clean.length === 9 ? `${clean.slice(0, 2)}-${clean.slice(2)}` : str;
+    }
+
+    if (ann.formatting.type === 'date') {
+      try {
+        const dateObj = new Date(str);
+        if (!isNaN(dateObj.getTime())) {
+          const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+          const dd = String(dateObj.getDate()).padStart(2, '0');
+          const yyyy = dateObj.getFullYear();
+          if (ann.formatting.dateFormat === 'YYYY-MM-DD') {
+            str = `${yyyy}-${mm}-${dd}`;
+          } else if (ann.formatting.dateFormat === 'MMDDYYYY') {
+            str = `${mm}${dd}${yyyy}`;
+          } else {
+            str = `${mm}/${dd}/${yyyy}`;
+          }
+        }
+      } catch (e) {
+        // Fall back to original string
+      }
+    }
+
+    if (ann.formatting.case === 'upper') str = str.toUpperCase();
+    if (ann.formatting.case === 'lower') str = str.toLowerCase();
+
+    return str;
+  };
+
+  // Compile filled SVG and download it as high-fidelity PDF
+  const handleSavePDF = () => {
+    const svgElement = document.getElementById('tax-form-svg');
+    if (!svgElement) return;
+
+    const svgClone = svgElement.cloneNode(true) as SVGElement;
+
+    // Add a CSS block to style fonts inside the SVG
+    const styleNode = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    styleNode.textContent = `
+      text {
+        font-family: monospace, Courier, sans-serif;
+        font-weight: bold;
+      }
+    `;
+    svgClone.appendChild(styleNode);
+
+    // Render annotations directly onto the cloned SVG as native vector texts
+    annotations.forEach((ann) => {
+      const value = getRenderValue(ann);
+      if (!value) return;
+
+      const bounds = ann.bounds;
+      const x = bounds.x * 680;
+      const y = bounds.y * 880;
+      const width = bounds.width * 680;
+      const height = bounds.height * 880;
+
+      if (ann.formatting.combSpacing?.enabled) {
+        const cleanText = value.replace(/[^a-zA-Z0-9]/g, '');
+        const chars = cleanText.split('');
+        const charCount = ann.formatting.combSpacing.charCount;
+
+        for (let i = 0; i < charCount; i++) {
+          const char = chars[i];
+          if (!char) break;
+
+          let charX = 0;
+          let charY = y + height / 2 + 4;
+
+          if (template === 'w9' && ann.formatting.type === 'ssn') {
+            charX = 35 + i * 25 + (i >= 3 ? 10 : 0) + (i >= 5 ? 10 : 0) + 11;
+            charY = 478;
+          } else if (template === 'w9' && ann.formatting.type === 'ein') {
+            charX = 390 + i * 25 + (i >= 2 ? 12 : 0) + 11;
+            charY = 478;
+          } else {
+            const colWidth = width / charCount;
+            charX = x + i * colWidth + colWidth / 2;
+          }
+
+          const textNode = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          textNode.setAttribute('x', String(charX));
+          textNode.setAttribute('y', String(charY));
+          textNode.setAttribute('text-anchor', 'middle');
+          textNode.setAttribute('font-size', String(ann.formatting.fontSize || 12));
+          textNode.setAttribute('fill', '#0f172a');
+          textNode.textContent = char;
+          svgClone.appendChild(textNode);
+        }
+      } else {
+        const textNode = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        
+        let textX = x;
+        const textY = y + height / 2 + 3;
+
+        if (ann.formatting.align === 'center') {
+          textX = x + width / 2;
+          textNode.setAttribute('text-anchor', 'middle');
+        } else if (ann.formatting.align === 'right') {
+          textX = x + width - 2;
+          textNode.setAttribute('text-anchor', 'end');
+        } else {
+          textX = x + 2;
+          textNode.setAttribute('text-anchor', 'start');
+        }
+
+        textNode.setAttribute('x', String(textX));
+        textNode.setAttribute('y', String(textY));
+        textNode.setAttribute('font-size', String(ann.formatting.fontSize || 10));
+        textNode.setAttribute('fill', '#0f172a');
+        textNode.textContent = value;
+        svgClone.appendChild(textNode);
+      }
+    });
+
+    const svgString = new XMLSerializer().serializeToString(svgClone);
+    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 680 * 2; // High resolution rendering
+      canvas.height = 880 * 2;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      
+      const imgData = canvas.toDataURL('image/jpeg', 1.0);
+
+      import('jspdf').then(({ jsPDF }) => {
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'pt',
+          format: [612, 792]
+        });
+
+        pdf.addImage(imgData, 'JPEG', 0, 0, 612, 792);
+        pdf.save(`${template === 'w9' ? 'w9' : '1040'}_filled.pdf`);
+        URL.revokeObjectURL(url);
+      });
+    };
+    image.src = url;
+  };
+
+  // Compile filled SVG and download it as native Word document (.doc) containing the visual filled form with editable text layers
+  const handleSaveWord = () => {
+    const svgElement = document.getElementById('tax-form-svg');
+    if (!svgElement) return;
+
+    // Serialize the clean SVG (without annotations overlay) to a Data URL
+    const svgString = new XMLSerializer().serializeToString(svgElement);
+    const svgBase64 = btoa(unescape(encodeURIComponent(svgString)));
+    const svgDataUrl = 'data:image/svg+xml;base64,' + svgBase64;
+
+    // Render annotations as absolute-positioned editable text layers
+    const overlayHtml = annotations.map((ann) => {
+      const value = getRenderValue(ann);
+      if (!value) return '';
+
+      const bounds = ann.bounds;
+      const x = bounds.x * 680;
+      const y = bounds.y * 880;
+      const width = bounds.width * 680;
+      const height = bounds.height * 880;
+
+      if (ann.formatting.combSpacing?.enabled) {
+        const cleanText = value.replace(/[^a-zA-Z0-9]/g, '');
+        const chars = cleanText.split('');
+        const charCount = ann.formatting.combSpacing.charCount;
+        let charHtml = '';
+
+        for (let i = 0; i < charCount; i++) {
+          const char = chars[i];
+          if (!char) break;
+
+          let charX = 0;
+          let charY = y + height / 2 - 7; // alignment offset
+
+          if (template === 'w9' && ann.formatting.type === 'ssn') {
+            charX = 35 + i * 25 + (i >= 3 ? 10 : 0) + (i >= 5 ? 10 : 0) + 7;
+            charY = 460 + 5;
+          } else if (template === 'w9' && ann.formatting.type === 'ein') {
+            charX = 390 + i * 25 + (i >= 2 ? 12 : 0) + 7;
+            charY = 460 + 5;
+          } else {
+            const colWidth = width / charCount;
+            charX = x + i * colWidth + (colWidth - 8) / 2;
+          }
+
+          charHtml += `
+            <div style="position: absolute; left: ${charX}px; top: ${charY}px; width: 16px; height: 22px; font-family: 'Courier New', monospace; font-size: ${ann.formatting.fontSize || 12}px; font-weight: bold; color: #0f172a; text-align: center; z-index: 2;">
+              ${char}
+            </div>
+          `;
+        }
+        return charHtml;
+      } else {
+        // Standard text
+        let alignStyle = 'text-align: left;';
+        if (ann.formatting.align === 'center') {
+          alignStyle = 'text-align: center;';
+        } else if (ann.formatting.align === 'right') {
+          alignStyle = 'text-align: right;';
+        }
+
+        return `
+          <div style="position: absolute; left: ${x}px; top: ${y + 2}px; width: ${width}px; height: ${height}px; font-family: monospace; font-size: ${ann.formatting.fontSize || 10}px; font-weight: bold; color: #0f172a; ${alignStyle} z-index: 2; overflow: hidden; white-space: nowrap;">
+            ${value}
+          </div>
+        `;
+      }
+    }).join('');
+
+    const wordContent = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="utf-8">
+        <title>Instead Tax Form Export</title>
+        <!--[if gte mso 9]>
+        <xml>
+          <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>100</w:Zoom>
+          </w:WordDocument>
+        </xml>
+        <![endif]-->
+        <style>
+          @page {
+            size: 612pt 792pt;
+            margin: 0;
+          }
+          body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+          }
+        </style>
+      </head>
+      <body>
+        <div style="position: relative; width: 680px; height: 880px; margin: 0 auto; page-break-after: always;">
+          <!-- Background Vector Form Image -->
+          <img src="${svgDataUrl}" style="position: absolute; left: 0; top: 0; width: 680px; height: 880px; z-index: 1;" />
+          
+          <!-- Editable Text Overlay Fields -->
+          ${overlayHtml}
+        </div>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(['\ufeff' + wordContent], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${template === 'w9' ? 'w9' : '1040'}_filled.doc`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   // Import custom configurations JSON file
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -340,7 +633,7 @@ export default function Home() {
         </div>
 
         {/* Config Utilities */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold cursor-pointer transition">
             <Upload className="w-3.5 h-3.5" />
             Import Spec
@@ -348,10 +641,27 @@ export default function Home() {
           </label>
           <button
             onClick={handleExport}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs shadow-lg shadow-teal-500/20 hover:scale-102 active:scale-98 transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold transition"
+            title="Export Layout Specifications Mapping JSON"
           >
             <Download className="w-3.5 h-3.5" />
             Export Spec
+          </button>
+          <button
+            onClick={handleSavePDF}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold transition"
+            title="Save Filled Tax Form as PDF"
+          >
+            <FileText className="w-3.5 h-3.5 text-teal-400" />
+            Save PDF
+          </button>
+          <button
+            onClick={handleSaveWord}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs shadow-lg shadow-teal-500/20 hover:scale-102 active:scale-98 transition"
+            title="Save Compiled Taxpayer Profile as Word Document"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            Save Word
           </button>
         </div>
       </header>
