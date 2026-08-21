@@ -1,0 +1,15 @@
+{
+  "taxpayer": {
+    "legalName": "Nikhil Agarwal",
+    "businessName": "Agarwal Tech Consulting LLC",
+    "isSoleProprietor": true,
+    "isCCorporation": false,
+    "address": "456 Main St, Apt 2B",
+    "location": {
+      "city": "Boston, MA",
+      "zip": "02108"
+    },
+    "ssn": "123456789",
+    "ein": ""
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "taxpayer": {
+    "firstName": "Nikhil",
+    "lastName": "Agarwal",
+    "ssn": "987654321",
+    "filingStatus": "single",
+    "address": "789 Pine Ave",
+    "location": {
+      "city": "San Francisco, CA",
+      "zip": "94103"
+    },
+    "financials": {
+      "wages": 185200.0,
+      "interest": 2350.4,
+      "dividends": 920.0,
+      "totalIncome": 188470.4,
+      "agi": 188470.4
+    }
+  }
+}

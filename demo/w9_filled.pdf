@@ -1,0 +1,306 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 1
+/Kids [ 4 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Contents 5 0 R
+/MediaBox [ 0 0 612 792 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 7 0 R
+/F2 8 0 R
+/F2-0 9 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+5 0 obj
+<<
+/Length 4052
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.2 .254902 .333333 RG
+1 w
+n 15 15 582 762 re S
+.972549 .980392 .988235 rg
+n 20 692 572 80 re B*
+.058824 .090196 .164706 rg
+BT /F2 16 Tf 19.2 TL ET
+BT 1 0 0 1 30 732 Tm (Form W-9) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 30 714 Tm (Request for Taxpayer Identification Number and Certification) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 452 737 Tm (Department of the Treasury) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 452 725 Tm (Internal Revenue Service) Tj T* ET
+.058824 .090196 .164706 RG
+1 w
+n 20 657 m 592 657 l S
+BT /F2 7 Tf 8.4 TL ET
+.2 .254902 .333333 rg
+BT 1 0 0 1 25 669 Tm (1. Name \(as shown on your income tax return\). Name is required on this line; do not leave blank.) Tj T* ET
+n 20 617 m 592 617 l S
+BT 1 0 0 1 25 629 Tm (2. Business name/disregarded entity name, if different from above) Tj T* ET
+n 20 532 m 592 532 l S
+BT 1 0 0 1 25 602 Tm (3. Check appropriate box for federal tax classification of the person whose name is entered on line 1.) Tj T* ET
+n 35 577 10 10 re S
+BT /F1 7 Tf 8.4 TL ET
+0 0 0 rg
+BT 1 0 0 1 50 580 Tm (Individual/sole proprietor or single-member LLC) Tj T* ET
+n 35 557 10 10 re S
+BT 1 0 0 1 50 560 Tm (C Corporation) Tj T* ET
+n 180 557 10 10 re S
+BT 1 0 0 1 195 560 Tm (S Corporation) Tj T* ET
+n 320 557 10 10 re S
+BT 1 0 0 1 335 560 Tm (Partnership) Tj T* ET
+n 20 477 m 592 477 l S
+BT /F2 7 Tf 8.4 TL ET
+.2 .254902 .333333 rg
+BT 1 0 0 1 25 489 Tm (5. Address \(number, street, and apt. or suite no.\)) Tj T* ET
+n 20 422 m 592 422 l S
+BT 1 0 0 1 25 434 Tm (6. City, state, and ZIP code) Tj T* ET
+.945098 .960784 .976471 rg
+n 20 377 572 22 re B*
+.058824 .090196 .164706 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 30 384 Tm (Part I  Taxpayer Identification Number \(TIN\)) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 25 357 Tm (Social Security Number \(SSN\)) Tj T* ET
+n 35 327 20 24 re S
+n 55 327 20 24 re S
+n 75 327 20 24 re S
+n 105 327 20 24 re S
+n 125 327 20 24 re S
+n 155 327 20 24 re S
+n 175 327 20 24 re S
+n 195 327 20 24 re S
+n 215 327 20 24 re S
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 97 335 Tm (-) Tj T* ET
+BT 1 0 0 1 147 335 Tm (-) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 312 357 Tm (Employer Identification Number \(EIN\)) Tj T* ET
+n 322 327 20 24 re S
+n 342 327 20 24 re S
+n 374 327 20 24 re S
+n 394 327 20 24 re S
+n 414 327 20 24 re S
+n 434 327 20 24 re S
+n 454 327 20 24 re S
+n 474 327 20 24 re S
+n 494 327 20 24 re S
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 366 335 Tm (-) Tj T* ET
+.945098 .960784 .976471 rg
+n 20 272 572 22 re B*
+.058824 .090196 .164706 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 30 279 Tm (Part II  Certification) Tj T* ET
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 25 252 Tm (Under penalties of perjury, I certify that:) Tj T* ET
+BT 1 0 0 1 25 237 Tm (1. The number shown on this form is my correct taxpayer identification number...) Tj T* ET
+n 25 142 m 312 142 l S
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 25 130 Tm (Signature of U.S. Person) Tj T* ET
+n 362 142 m 562 142 l S
+BT 1 0 0 1 362 130 Tm (Date) Tj T* ET
+ 
+
+Q
+q
+0.0 0.0 612 792 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+BT
+/F2-0 10 Tf
+12 TL
+ET
+0.058824 0.090196 0.164706 rg
+BT
+1 0 0 1 24.032 676.12 Tm
+(NIKHIL AGARWAL) Tj
+T*
+ET
+BT
+/F2-0 10 Tf
+12 TL
+ET
+0.058824 0.090196 0.164706 rg
+BT
+1 0 0 1 24.032 642.064 Tm
+(Agarwal Tech Consulting LLC) Tj
+T*
+ET
+BT
+/F2-0 10 Tf
+12 TL
+ET
+0.058824 0.090196 0.164706 rg
+BT
+1 0 0 1 33.824 598.108 Tm
+(X) Tj
+T*
+ET
+BT
+/F2-0 10 Tf
+12 TL
+ET
+0.058824 0.090196 0.164706 rg
+BT
+1 0 0 1 24.032 520.096 Tm
+(456 Main St\054 Apt 2B) Tj
+T*
+ET
+BT
+/F2-0 10 Tf
+12 TL
+ET
+0.058824 0.090196 0.164706 rg
+BT
+1 0 0 1 24.032 470.2 Tm
+(Boston\054 MA) Tj
+T*
+ET
+BT
+/F2-0 12 Tf
+14.4 TL
+ET
+0.058824 0.090196 0.164706 rg
+BT
+1 0 0 1 39.64 359.904 Tm
+(1) Tj
+T*
+ET
+BT
+1 0 0 1 61.944 359.904 Tm
+(2) Tj
+T*
+ET
+BT
+1 0 0 1 84.248 359.904 Tm
+(3) Tj
+T*
+ET
+BT
+1 0 0 1 106.552 359.904 Tm
+(4) Tj
+T*
+ET
+BT
+1 0 0 1 128.856 359.904 Tm
+(5) Tj
+T*
+ET
+BT
+1 0 0 1 151.16 359.904 Tm
+(6) Tj
+T*
+ET
+BT
+1 0 0 1 173.464 359.904 Tm
+(7) Tj
+T*
+ET
+BT
+1 0 0 1 195.768 359.904 Tm
+(8) Tj
+T*
+ET
+BT
+1 0 0 1 218.072 359.904 Tm
+(9) Tj
+T*
+ET
+Q
+
+endstream
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+8 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+9 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000054 00000 n 
+0000000113 00000 n 
+0000000162 00000 n 
+0000000407 00000 n 
+0000004511 00000 n 
+0000004618 00000 n 
+0000004725 00000 n 
+0000004837 00000 n 
+trailer
+<<
+/Size 10
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+4949
+%%EOF

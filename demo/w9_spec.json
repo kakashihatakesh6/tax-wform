@@ -1,0 +1,151 @@
+{
+  "formMetadata": {
+    "id": "irs_w9",
+    "name": "Request for Taxpayer Identification",
+    "version": "2025",
+    "originalPageSize": {
+      "width": 612,
+      "height": 792
+    }
+  },
+  "annotations": [
+    {
+      "id": "w9_name",
+      "label": "Legal Name",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.036,
+        "y": 0.13,
+        "width": 0.588,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.legalName"
+      },
+      "formatting": {
+        "type": "text",
+        "align": "left",
+        "fontSize": 10,
+        "case": "upper"
+      }
+    },
+    {
+      "id": "w9_biz_name",
+      "label": "Business Name",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.036,
+        "y": 0.173,
+        "width": 0.588,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.businessName"
+      },
+      "formatting": {
+        "type": "text",
+        "align": "left",
+        "fontSize": 10
+      }
+    },
+    {
+      "id": "w9_class_sole",
+      "label": "Sole Proprietor Chk",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.052,
+        "y": 0.233,
+        "width": 0.015,
+        "height": 0.011
+      },
+      "binding": {
+        "path": "taxpayer.isSoleProprietor"
+      },
+      "formatting": {
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "w9_address",
+      "label": "Street Address",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.036,
+        "y": 0.327,
+        "width": 0.588,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.address"
+      },
+      "formatting": {
+        "type": "text",
+        "align": "left",
+        "fontSize": 10
+      }
+    },
+    {
+      "id": "w9_city_state",
+      "label": "City & ZIP",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.036,
+        "y": 0.39,
+        "width": 0.588,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.location.city"
+      },
+      "formatting": {
+        "type": "text",
+        "align": "left",
+        "fontSize": 10
+      }
+    },
+    {
+      "id": "w9_ssn",
+      "label": "Social Security No",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.052,
+        "y": 0.523,
+        "width": 0.328,
+        "height": 0.03
+      },
+      "binding": {
+        "path": "taxpayer.ssn"
+      },
+      "formatting": {
+        "type": "ssn",
+        "fontSize": 12,
+        "combSpacing": {
+          "enabled": true,
+          "charCount": 9
+        }
+      }
+    },
+    {
+      "id": "w9_ein",
+      "label": "Employer Id No",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.573,
+        "y": 0.523,
+        "width": 0.328,
+        "height": 0.03
+      },
+      "binding": {
+        "path": "taxpayer.ein"
+      },
+      "formatting": {
+        "type": "ein",
+        "fontSize": 12,
+        "combSpacing": {
+          "enabled": true,
+          "charCount": 9
+        }
+      }
+    }
+  ]
+}

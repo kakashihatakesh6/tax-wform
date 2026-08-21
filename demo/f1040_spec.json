@@ -1,0 +1,170 @@
+{
+  "formMetadata": {
+    "id": "irs_1040",
+    "name": "Individual Income Tax Return",
+    "version": "2025",
+    "originalPageSize": {
+      "width": 612,
+      "height": 792
+    }
+  },
+  "annotations": [
+    {
+      "id": "f1040_first_name",
+      "label": "First Name",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.036,
+        "y": 0.142,
+        "width": 0.463,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.firstName"
+      },
+      "formatting": {
+        "type": "text",
+        "align": "left",
+        "fontSize": 10,
+        "case": "upper"
+      }
+    },
+    {
+      "id": "f1040_last_name",
+      "label": "Last Name",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.505,
+        "y": 0.142,
+        "width": 0.198,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.lastName"
+      },
+      "formatting": {
+        "type": "text",
+        "align": "left",
+        "fontSize": 10,
+        "case": "upper"
+      }
+    },
+    {
+      "id": "f1040_ssn",
+      "label": "SSN Field",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.725,
+        "y": 0.142,
+        "width": 0.235,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.ssn"
+      },
+      "formatting": {
+        "type": "ssn",
+        "align": "center",
+        "fontSize": 10
+      }
+    },
+    {
+      "id": "f1040_address",
+      "label": "Address Line",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.036,
+        "y": 0.193,
+        "width": 0.923,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.address"
+      },
+      "formatting": {
+        "type": "text",
+        "align": "left",
+        "fontSize": 10
+      }
+    },
+    {
+      "id": "f1040_city_state",
+      "label": "City State ZIP",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.036,
+        "y": 0.244,
+        "width": 0.923,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.location.city"
+      },
+      "formatting": {
+        "type": "text",
+        "align": "left",
+        "fontSize": 10
+      }
+    },
+    {
+      "id": "f1040_wages",
+      "label": "1a Wages",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.738,
+        "y": 0.347,
+        "width": 0.222,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.financials.wages"
+      },
+      "formatting": {
+        "type": "currency",
+        "align": "right",
+        "fontSize": 9,
+        "roundToWholeNumber": true
+      }
+    },
+    {
+      "id": "f1040_interest",
+      "label": "2b Interest",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.738,
+        "y": 0.398,
+        "width": 0.222,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.financials.interest"
+      },
+      "formatting": {
+        "type": "currency",
+        "align": "right",
+        "fontSize": 9,
+        "roundToWholeNumber": true
+      }
+    },
+    {
+      "id": "f1040_total_income",
+      "label": "Total Income",
+      "pageNumber": 1,
+      "bounds": {
+        "x": 0.738,
+        "y": 0.5,
+        "width": 0.222,
+        "height": 0.02
+      },
+      "binding": {
+        "path": "taxpayer.financials.totalIncome"
+      },
+      "formatting": {
+        "type": "currency",
+        "align": "right",
+        "fontSize": 9,
+        "roundToWholeNumber": true
+      }
+    }
+  ]
+}
