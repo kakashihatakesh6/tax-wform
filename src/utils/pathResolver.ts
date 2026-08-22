@@ -1,6 +1,7 @@
 /**
  * Safely resolves a nested lodash-style path (e.g. "taxpayer.w2s[0].employer.ein") from an object.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function resolvePath(obj: any, path: string): any {
   if (!path || !obj) return undefined;
   
@@ -19,6 +20,7 @@ export function resolvePath(obj: any, path: string): any {
 
 export interface SchemaPath {
   path: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   value: any;
   type: string;
 }
@@ -26,6 +28,7 @@ export interface SchemaPath {
 /**
  * Recursively traverses a JSON object and extracts all leaf node paths with metadata.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function extractPaths(obj: any, currentPath = ''): SchemaPath[] {
   if (obj === null || obj === undefined) return [];
 

@@ -4,9 +4,9 @@ import React, { useState, useEffect } from 'react';
 import FormCanvas from '../components/FormCanvas';
 import JSONPayloadEditor from '../components/JSONPayloadEditor';
 import InspectorSidebar from '../components/InspectorSidebar';
-import CodeGenerator from '../components/CodeGenerator';
+import Chatbot from '../components/chatbot/Chatbot';
 import { extractPaths, resolvePath } from '../utils/pathResolver';
-import { Layers, FileJson, FileText, Download, Upload, HelpCircle, Code } from 'lucide-react';
+import { Layers, FileJson, FileText, Download, Upload, HelpCircle, Bot } from 'lucide-react';
 
 interface Annotation {
   id: string;
@@ -204,13 +204,22 @@ const default1040Annotations: Annotation[] = [
 
 export default function Home() {
   const [template, setTemplate] = useState<'w9' | 'f1040'>('w9');
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [jsonData, setJsonData] = useState<any>(initialW9Data);
   const [annotations, setAnnotations] = useState<Annotation[]>(defaultW9Annotations);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   
-  // Right layout tabs: 'editor' (JSON payload) or 'code' (Dev Spec)
-  const [activeRightTab, setActiveRightTab] = useState<'editor' | 'code'>('editor');
-  const [availablePaths, setAvailablePaths] = useState<string[]>([]);
+  // Right layout tabs: 'editor' (JSON payload) or 'chat' (AI Chatbot)
+  const [activeRightTab, setActiveRightTab] = useState<'editor' | 'chat'>('chat');
+
+  // Re-extract paths dynamically whenever json edits happen to sync autocomplete options
+  const availablePaths = (() => {
+    try {
+      return extractPaths(jsonData).map((p) => p.path);
+    } catch (e) {
+      return [];
+    }
+  })();
 
   // Switch template configs
   const handleTemplateChange = (newTemp: 'w9' | 'f1040') => {
@@ -224,16 +233,6 @@ export default function Home() {
       setAnnotations(default1040Annotations);
     }
   };
-
-  // Re-extract paths whenever json edits happen to sync autocomplete options
-  useEffect(() => {
-    try {
-      const paths = extractPaths(jsonData).map(p => p.path);
-      setAvailablePaths(paths);
-    } catch (e) {
-      // safe bypass
-    }
-  }, [jsonData]);
 
   const handleAddAnnotation = (newAnn: Annotation) => {
     setAnnotations([...annotations, newAnn]);
@@ -454,120 +453,7 @@ export default function Home() {
     image.src = url;
   };
 
-  // Compile filled SVG and download it as native Word document (.doc) containing the visual filled form with editable text layers
-  const handleSaveWord = () => {
-    const svgElement = document.getElementById('tax-form-svg');
-    if (!svgElement) return;
 
-    // Serialize the clean SVG (without annotations overlay) to a Data URL
-    const svgString = new XMLSerializer().serializeToString(svgElement);
-    const svgBase64 = btoa(unescape(encodeURIComponent(svgString)));
-    const svgDataUrl = 'data:image/svg+xml;base64,' + svgBase64;
-
-    // Render annotations as absolute-positioned editable text layers
-    const overlayHtml = annotations.map((ann) => {
-      const value = getRenderValue(ann);
-      if (!value) return '';
-
-      const bounds = ann.bounds;
-      const x = bounds.x * 680;
-      const y = bounds.y * 880;
-      const width = bounds.width * 680;
-      const height = bounds.height * 880;
-
-      if (ann.formatting.combSpacing?.enabled) {
-        const cleanText = value.replace(/[^a-zA-Z0-9]/g, '');
-        const chars = cleanText.split('');
-        const charCount = ann.formatting.combSpacing.charCount;
-        let charHtml = '';
-
-        for (let i = 0; i < charCount; i++) {
-          const char = chars[i];
-          if (!char) break;
-
-          let charX = 0;
-          let charY = y + height / 2 - 7; // alignment offset
-
-          if (template === 'w9' && ann.formatting.type === 'ssn') {
-            charX = 35 + i * 25 + (i >= 3 ? 10 : 0) + (i >= 5 ? 10 : 0) + 7;
-            charY = 460 + 5;
-          } else if (template === 'w9' && ann.formatting.type === 'ein') {
-            charX = 390 + i * 25 + (i >= 2 ? 12 : 0) + 7;
-            charY = 460 + 5;
-          } else {
-            const colWidth = width / charCount;
-            charX = x + i * colWidth + (colWidth - 8) / 2;
-          }
-
-          charHtml += `
-            <div style="position: absolute; left: ${charX}px; top: ${charY}px; width: 16px; height: 22px; font-family: 'Courier New', monospace; font-size: ${ann.formatting.fontSize || 12}px; font-weight: bold; color: #0f172a; text-align: center; z-index: 2;">
-              ${char}
-            </div>
-          `;
-        }
-        return charHtml;
-      } else {
-        // Standard text
-        let alignStyle = 'text-align: left;';
-        if (ann.formatting.align === 'center') {
-          alignStyle = 'text-align: center;';
-        } else if (ann.formatting.align === 'right') {
-          alignStyle = 'text-align: right;';
-        }
-
-        return `
-          <div style="position: absolute; left: ${x}px; top: ${y + 2}px; width: ${width}px; height: ${height}px; font-family: monospace; font-size: ${ann.formatting.fontSize || 10}px; font-weight: bold; color: #0f172a; ${alignStyle} z-index: 2; overflow: hidden; white-space: nowrap;">
-            ${value}
-          </div>
-        `;
-      }
-    }).join('');
-
-    const wordContent = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-      <head>
-        <meta charset="utf-8">
-        <title>Instead Tax Form Export</title>
-        <!--[if gte mso 9]>
-        <xml>
-          <w:WordDocument>
-            <w:View>Print</w:View>
-            <w:Zoom>100</w:Zoom>
-          </w:WordDocument>
-        </xml>
-        <![endif]-->
-        <style>
-          @page {
-            size: 612pt 792pt;
-            margin: 0;
-          }
-          body {
-            margin: 0;
-            padding: 0;
-            background-color: #ffffff;
-          }
-        </style>
-      </head>
-      <body>
-        <div style="position: relative; width: 680px; height: 880px; margin: 0 auto; page-break-after: always;">
-          <!-- Background Vector Form Image -->
-          <img src="${svgDataUrl}" style="position: absolute; left: 0; top: 0; width: 680px; height: 880px; z-index: 1;" />
-          
-          <!-- Editable Text Overlay Fields -->
-          ${overlayHtml}
-        </div>
-      </body>
-      </html>
-    `;
-
-    const blob = new Blob(['\ufeff' + wordContent], { type: 'application/msword' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${template === 'w9' ? 'w9' : '1040'}_filled.doc`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   // Import custom configurations JSON file
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -649,19 +535,11 @@ export default function Home() {
           </button>
           <button
             onClick={handleSavePDF}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold transition"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs shadow-lg shadow-teal-500/20 hover:scale-102 active:scale-98 transition"
             title="Save Filled Tax Form as PDF"
           >
-            <FileText className="w-3.5 h-3.5 text-teal-400" />
-            Save PDF
-          </button>
-          <button
-            onClick={handleSaveWord}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs shadow-lg shadow-teal-500/20 hover:scale-102 active:scale-98 transition"
-            title="Save Compiled Taxpayer Profile as Word Document"
-          >
             <FileText className="w-3.5 h-3.5" />
-            Save Word
+            Save PDF
           </button>
         </div>
       </header>
@@ -751,15 +629,15 @@ export default function Home() {
               JSON & Map Schema
             </button>
             <button
-              onClick={() => setActiveRightTab('code')}
+              onClick={() => setActiveRightTab('chat')}
               className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
-                activeRightTab === 'code'
+                activeRightTab === 'chat'
                   ? 'border-teal-500 text-teal-400'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Code className="w-3.5 h-3.5" />
-              Dev Specifications
+              <Bot className="w-3.5 h-3.5" />
+              AI Co-Pilot
             </button>
           </div>
 
@@ -792,7 +670,12 @@ export default function Home() {
               </>
             ) : (
               <div className="flex-1 min-h-0">
-                <CodeGenerator />
+                <Chatbot
+                  template={template}
+                  annotations={annotations}
+                  jsonData={jsonData}
+                  selectedAnnotation={selectedAnnotation}
+                />
               </div>
             )}
           </div>

@@ -29,7 +29,7 @@ interface FormCanvasProps {
   onUpdateAnnotation: (updated: Annotation) => void;
   selectedId: string | null;
   onSelectId: (id: string | null) => void;
-  jsonData: any;
+  jsonData: unknown;
 }
 
 export default function FormCanvas({

@@ -150,6 +150,29 @@ export default function InspectorSidebar({
                 <option key={p} value={p} />
               ))}
             </datalist>
+            
+            {/* Clickable Quick-Suggestions Badges */}
+            {availablePaths.length > 0 && (
+              <div className="mt-1.5 space-y-1">
+                <span className="text-[9px] text-slate-550 font-bold block select-none">Suggested Paths (Click to bind):</span>
+                <div className="flex flex-wrap gap-1 max-h-[64px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-850">
+                  {availablePaths.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => updateBinding({ path: p })}
+                      className={`px-1.5 py-0.5 rounded text-[9px] font-mono border transition cursor-pointer select-none ${
+                        selectedAnnotation.binding.path === p
+                          ? 'bg-teal-950/40 text-teal-400 border-teal-500/30'
+                          : 'bg-slate-950 hover:bg-slate-850 text-slate-400 border-slate-850 hover:border-slate-750'
+                      }`}
+                    >
+                      {p.replace('taxpayer.', '')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <div>
             <span className="text-slate-300 block mb-1">Fallback Value</span>
@@ -172,7 +195,7 @@ export default function InspectorSidebar({
               <span className="text-slate-300 block mb-1">Data Type</span>
               <select
                 value={selectedAnnotation.formatting.type}
-                onChange={(e) => updateFormatting({ type: e.target.value as any })}
+                onChange={(e) => updateFormatting({ type: e.target.value as 'text' | 'number' | 'currency' | 'date' | 'boolean' | 'ssn' | 'ein' })}
                 className="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded text-slate-200 focus:outline-none focus:border-teal-500 transition"
               >
                 <option value="text">Plain Text</option>
@@ -235,7 +258,7 @@ export default function InspectorSidebar({
               <span className="text-slate-300 block mb-1">Character Case</span>
               <select
                 value={selectedAnnotation.formatting.case || 'none'}
-                onChange={(e) => updateFormatting({ case: e.target.value as any })}
+                onChange={(e) => updateFormatting({ case: e.target.value as 'upper' | 'lower' | 'none' })}
                 className="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded text-slate-200 focus:outline-none focus:border-teal-500 transition"
               >
                 <option value="none">Standard Case</option>
