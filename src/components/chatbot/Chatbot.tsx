@@ -301,9 +301,11 @@ export default function Chatbot({
             <div className="grid grid-cols-2 gap-2">
               {[
                 { label: '✍️ Bind W-9 Signature', query: 'Directly add the signature and signature date fields to Form W-9' },
+                { label: '📄 Bind W-9 Profile', query: 'Directly add the legal name, address, and city fields to Form W-9' },
+                { label: '⚙️ Format Selected Field', query: 'Update my selected annotation to be uppercase, centered, and font size 12' },
                 { label: '🔍 Review Annotations', query: 'Review my current annotations. Are there any errors or missing fields?' },
-                { label: '🔢 EIN & SSN Rules', query: 'What formatting parameters and comb spacing character count should I use for SSN and EIN boxes?' },
-                { label: '🐍 Python Compiler Code', query: 'Generate Python ReportLab code for compiling my current annotations.' }
+                { label: '🛠️ TS pdf-lib compiler', query: 'Generate a TypeScript function using pdf-lib to compile and burn my active annotations on a blank PDF.' },
+                { label: '🐍 Python ReportLab compiler', query: 'Generate Python ReportLab code for compiling my current annotations.' }
               ].map((s, i) => (
                 <button
                   key={i}
