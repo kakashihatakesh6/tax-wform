@@ -46,3 +46,8 @@ export interface ChatContext {
   jsonData?: unknown;
   selectedAnnotation?: Annotation | null;
 }
+
+export interface ChatbotAction {
+  action: 'ADD_ANNOTATIONS' | 'UPDATE_ANNOTATION' | 'DELETE_ANNOTATION';
+  data: unknown;
+}

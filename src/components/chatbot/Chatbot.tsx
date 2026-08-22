@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, Trash2, Bot, User, Check, Copy, AlertCircle, RefreshCw } from 'lucide-react';
-import { ChatMessage, Annotation, ChatContext } from '../../lib/ai/types';
+import { ChatMessage, Annotation, ChatContext, ChatbotAction } from '../../lib/ai/types';
 
 interface ChatbotProps {
   template: 'w9' | 'f1040';
   annotations: Annotation[];
   jsonData: unknown;
   selectedAnnotation: Annotation | null;
+  onApplyAction?: (action: ChatbotAction) => void;
 }
 
 // Sub-component to render code blocks with syntax look and quick copy button
@@ -93,6 +94,7 @@ export default function Chatbot({
   annotations,
   jsonData,
   selectedAnnotation,
+  onApplyAction,
 }: ChatbotProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -130,12 +132,15 @@ export default function Chatbot({
     setErrorMsg(null);
   };
 
-  const handleSend = async (e?: React.FormEvent) => {
+  const handleSend = async (e?: React.FormEvent, overrideValue?: string) => {
     if (e) e.preventDefault();
-    if (!inputValue.trim() || isLoading) return;
+    const query = overrideValue || inputValue;
+    if (!query.trim() || isLoading) return;
 
-    const userMessageContent = inputValue.trim();
-    setInputValue('');
+    const userMessageContent = query.trim();
+    if (!overrideValue) {
+      setInputValue('');
+    }
     setErrorMsg(null);
 
     const newMessages: ChatMessage[] = [
@@ -187,6 +192,7 @@ export default function Chatbot({
         if (done) break;
 
         const textChunk = decoder.decode(value, { stream: true });
+        // eslint-disable-next-line react-hooks/immutability
         assistantResponseText += textChunk;
 
         // Progressively stream text into the last message item
@@ -200,6 +206,19 @@ export default function Chatbot({
           }
           return updated;
         });
+      }
+
+      // Parse action tags from the final response text when stream completes
+      const match = assistantResponseText.match(/<apply_action>([\s\S]*?)<\/apply_action>/);
+      if (match && match[1]) {
+        try {
+          const actionObj = JSON.parse(match[1].trim());
+          if (actionObj && actionObj.action && onApplyAction) {
+            onApplyAction(actionObj);
+          }
+        } catch (parseError) {
+          console.error('Failed to parse applied action JSON:', parseError);
+        }
       }
 
     } catch (err) {
@@ -281,19 +300,16 @@ export default function Chatbot({
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Suggested Questions</span>
             <div className="grid grid-cols-2 gap-2">
               {[
+                { label: '✍️ Bind W-9 Signature', query: 'Directly add the signature and signature date fields to Form W-9' },
                 { label: '🔍 Review Annotations', query: 'Review my current annotations. Are there any errors or missing fields?' },
                 { label: '🔢 EIN & SSN Rules', query: 'What formatting parameters and comb spacing character count should I use for SSN and EIN boxes?' },
-                { label: '🐍 Python Compiler Code', query: 'Generate Python ReportLab code for compiling my current annotations.' },
-                { label: '📎 Standard W-9 Mappings', query: 'What are the standard taxpayer JSON paths for Form W-9 fields?' }
+                { label: '🐍 Python Compiler Code', query: 'Generate Python ReportLab code for compiling my current annotations.' }
               ].map((s, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => {
-                    setInputValue(s.query);
-                    setTimeout(() => {
-                      textareaRef.current?.focus();
-                    }, 50);
+                    handleSend(undefined, s.query);
                   }}
                   className="p-2.5 rounded-lg border border-slate-800/80 bg-slate-900/20 hover:bg-slate-800/60 hover:border-slate-700 text-[10px] leading-snug text-slate-350 text-left hover:text-slate-100 transition cursor-pointer active:scale-[0.98]"
                 >

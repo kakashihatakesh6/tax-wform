@@ -675,6 +675,24 @@ export default function Home() {
                   annotations={annotations}
                   jsonData={jsonData}
                   selectedAnnotation={selectedAnnotation}
+                  onApplyAction={(action) => {
+                    if (action.action === 'ADD_ANNOTATIONS') {
+                      const dataArray = (Array.isArray(action.data) ? action.data : [action.data]) as Annotation[];
+                      // Avoid duplicates by matching id
+                      const newAnns = dataArray.filter(
+                        (item) => !annotations.some((a) => a.id === item.id)
+                      );
+                      setAnnotations((prev) => [...prev, ...newAnns]);
+                    } else if (action.action === 'UPDATE_ANNOTATION') {
+                      const updateData = action.data as Partial<Annotation>;
+                      setAnnotations((prev) =>
+                        prev.map((a) => (a.id === updateData.id ? { ...a, ...updateData } : a))
+                      );
+                    } else if (action.action === 'DELETE_ANNOTATION') {
+                      const deleteData = action.data as { id: string };
+                      setAnnotations((prev) => prev.filter((a) => a.id !== deleteData.id));
+                    }
+                  }}
                 />
               </div>
             )}
