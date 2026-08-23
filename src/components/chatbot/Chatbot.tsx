@@ -213,13 +213,22 @@ export default function Chatbot({
       if (match && match[1]) {
         try {
           const actionObj = JSON.parse(match[1].trim());
-          if (actionObj && actionObj.action && onApplyAction) {
-            onApplyAction(actionObj);
+          if (actionObj && onApplyAction) {
+            if (Array.isArray(actionObj)) {
+              actionObj.forEach((action) => {
+                if (action && action.action) {
+                  onApplyAction(action);
+                }
+              });
+            } else if (actionObj.action) {
+              onApplyAction(actionObj);
+            }
           }
         } catch (parseError) {
           console.error('Failed to parse applied action JSON:', parseError);
         }
       }
+
 
     } catch (err) {
       console.error('Chat error:', err);

@@ -71,3 +71,42 @@ export function extractPaths(obj: any, currentPath = ''): SchemaPath[] {
 
   return paths;
 }
+
+/**
+ * Safely sets a value at a nested lodash-style path (e.g. "taxpayer.w2s[0].employer.ein" or "taxpayer.signature") inside an object.
+ * Mutates/creates structures as necessary and returns a new object to avoid mutation issues in React.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function setPath(obj: any, path: string, value: any): any {
+  if (!path) return obj;
+  
+  // Clone to avoid mutations
+  const clone = JSON.parse(JSON.stringify(obj || {}));
+  
+  // Normalize bracket notation to dot notation: taxpayer.w2s[0] -> taxpayer.w2s.0
+  const normalizedPath = path
+    .replace(/\[['"]?(\w+)['"]?\]/g, '.$1')
+    .replace(/^\./, '');
+    
+  const parts = normalizedPath.split('.');
+  let current = clone;
+  
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    
+    // Check if next part is an array index
+    const isNextNumber = i < parts.length - 1 && !isNaN(Number(parts[i + 1]));
+    
+    if (i === parts.length - 1) {
+      current[part] = value;
+    } else {
+      if (current[part] === undefined || current[part] === null || typeof current[part] !== 'object') {
+        current[part] = isNextNumber ? [] : {};
+      }
+      current = current[part];
+    }
+  }
+  
+  return clone;
+}
+

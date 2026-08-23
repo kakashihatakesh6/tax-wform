@@ -5,7 +5,7 @@ import FormCanvas from '../components/FormCanvas';
 import JSONPayloadEditor from '../components/JSONPayloadEditor';
 import InspectorSidebar from '../components/InspectorSidebar';
 import Chatbot from '../components/chatbot/Chatbot';
-import { extractPaths, resolvePath } from '../utils/pathResolver';
+import { extractPaths, resolvePath, setPath } from '../utils/pathResolver';
 import { Layers, FileJson, FileText, Download, Upload, HelpCircle, Bot } from 'lucide-react';
 
 interface Annotation {
@@ -691,6 +691,9 @@ export default function Home() {
                     } else if (action.action === 'DELETE_ANNOTATION') {
                       const deleteData = action.data as { id: string };
                       setAnnotations((prev) => prev.filter((a) => a.id !== deleteData.id));
+                    } else if (action.action === 'UPDATE_JSON_DATA') {
+                      const { path, value } = action.data as { path: string; value: any };
+                      setJsonData((prev: any) => setPath(prev, path, value));
                     }
                   }}
                 />

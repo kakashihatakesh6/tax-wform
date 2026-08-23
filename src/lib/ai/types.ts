@@ -48,6 +48,6 @@ export interface ChatContext {
 }
 
 export interface ChatbotAction {
-  action: 'ADD_ANNOTATIONS' | 'UPDATE_ANNOTATION' | 'DELETE_ANNOTATION';
+  action: 'ADD_ANNOTATIONS' | 'UPDATE_ANNOTATION' | 'DELETE_ANNOTATION' | 'UPDATE_JSON_DATA';
   data: unknown;
 }
