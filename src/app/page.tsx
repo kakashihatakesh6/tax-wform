@@ -26,7 +26,7 @@ interface Annotation {
   };
 }
 
-// Pre-defined taxpayer dataset for both forms
+// Pre-defined taxpayer dataset for W-9
 const initialW9Data = {
   taxpayer: {
     legalName: "Nikhil Agarwal",
@@ -44,6 +44,7 @@ const initialW9Data = {
   }
 };
 
+// Pre-defined taxpayer dataset for 1040
 const initial1040Data = {
   taxpayer: {
     firstName: "Nikhil",
@@ -63,6 +64,68 @@ const initial1040Data = {
       agi: 188470.40
     },
     date: "21-08-2026"
+  }
+};
+
+// Pre-defined taxpayer dataset for W-4
+const initialW4Data = {
+  taxpayer: {
+    firstName: "Nikhil",
+    lastName: "Agarwal",
+    ssn: "123456789",
+    address: "456 Main St, Apt 2B",
+    location: {
+      city: "Boston, MA",
+      zip: "02108"
+    },
+    isSingle: true,
+    isMarriedJointly: false,
+    isHeadOfHousehold: false,
+    signature: "Nikhil Agarwal",
+    date: "21-08-2026"
+  }
+};
+
+// Pre-defined taxpayer dataset for W-2
+const initialW2Data = {
+  employer: {
+    ein: "987654321",
+    nameAddress: "Agarwal Enterprises Corp, 100 Tech Way, Boston, MA 02108"
+  },
+  employee: {
+    ssn: "123456789",
+    firstName: "Nikhil",
+    lastName: "Agarwal",
+    address: "456 Main St, Apt 2B",
+    location: {
+      city: "Boston, MA",
+      zip: "02108"
+    }
+  },
+  financials: {
+    wages: 125000.00,
+    fedTaxWithheld: 18200.00
+  }
+};
+
+// Pre-defined taxpayer dataset for 1099-NEC
+const initial1099Data = {
+  payer: {
+    tin: "121212121",
+    nameAddress: "Instead Technologies Inc, 500 Innovators Blvd, San Francisco, CA 94107"
+  },
+  recipient: {
+    tin: "123456789",
+    name: "Nikhil Agarwal",
+    address: "456 Main St, Apt 2B",
+    location: {
+      city: "Boston, MA",
+      zip: "02108"
+    }
+  },
+  financials: {
+    nonemployeeComp: 75000.00,
+    fedTaxWithheld: 0.00
   }
 };
 
@@ -202,8 +265,116 @@ const default1040Annotations: Annotation[] = [
   }
 ];
 
+// Default pre-loaded annotations for W-4
+const defaultW4Annotations: Annotation[] = [
+  {
+    id: "w4_first_name",
+    label: "First Name",
+    pageNumber: 1,
+    bounds: { x: 0.036, y: 0.163, width: 0.463, height: 0.022 },
+    binding: { path: "taxpayer.firstName" },
+    formatting: { type: "text", align: "left", fontSize: 10, case: "upper" }
+  },
+  {
+    id: "w4_last_name",
+    label: "Last Name",
+    pageNumber: 1,
+    bounds: { x: 0.505, y: 0.163, width: 0.198, height: 0.022 },
+    binding: { path: "taxpayer.lastName" },
+    formatting: { type: "text", align: "left", fontSize: 10, case: "upper" }
+  },
+  {
+    id: "w4_ssn",
+    label: "SSN Field",
+    pageNumber: 1,
+    bounds: { x: 0.725, y: 0.163, width: 0.235, height: 0.022 },
+    binding: { path: "taxpayer.ssn" },
+    formatting: { type: "ssn", align: "center", fontSize: 10 }
+  },
+  {
+    id: "w4_address",
+    label: "Address Line",
+    pageNumber: 1,
+    bounds: { x: 0.036, y: 0.213, width: 0.923, height: 0.022 },
+    binding: { path: "taxpayer.address" },
+    formatting: { type: "text", align: "left", fontSize: 10 }
+  },
+  {
+    id: "w4_city_state",
+    label: "City State ZIP",
+    pageNumber: 1,
+    bounds: { x: 0.036, y: 0.264, width: 0.923, height: 0.022 },
+    binding: { path: "taxpayer.location.city" },
+    formatting: { type: "text", align: "left", fontSize: 10 }
+  },
+  {
+    id: "w4_status_single",
+    label: "Single Checkbox",
+    pageNumber: 1,
+    bounds: { x: 0.052, y: 0.35, width: 0.015, height: 0.011 },
+    binding: { path: "taxpayer.isSingle" },
+    formatting: { type: "boolean" }
+  }
+];
+
+// Default pre-loaded annotations for W-2
+const defaultW2Annotations: Annotation[] = [
+  {
+    id: "w2_employee_ssn",
+    label: "Box a - Employee SSN",
+    pageNumber: 1,
+    bounds: { x: 0.044, y: 0.125, width: 0.42, height: 0.034 },
+    binding: { path: "employee.ssn" },
+    formatting: { type: "ssn", align: "center", fontSize: 10 }
+  },
+  {
+    id: "w2_employer_ein",
+    label: "Box b - Employer EIN",
+    pageNumber: 1,
+    bounds: { x: 0.044, y: 0.193, width: 0.42, height: 0.034 },
+    binding: { path: "employer.ein" },
+    formatting: { type: "ein", align: "center", fontSize: 10 }
+  },
+  {
+    id: "w2_wages",
+    label: "Box 1 - Wages, Tips",
+    pageNumber: 1,
+    bounds: { x: 0.52, y: 0.125, width: 0.42, height: 0.034 },
+    binding: { path: "financials.wages" },
+    formatting: { type: "currency", align: "right", fontSize: 9 }
+  }
+];
+
+// Default pre-loaded annotations for 1099-NEC
+const default1099Annotations: Annotation[] = [
+  {
+    id: "nec_payer_tin",
+    label: "Payer TIN",
+    pageNumber: 1,
+    bounds: { x: 0.044, y: 0.261, width: 0.20, height: 0.034 },
+    binding: { path: "payer.tin" },
+    formatting: { type: "ein", align: "center", fontSize: 10 }
+  },
+  {
+    id: "nec_recipient_tin",
+    label: "Recipient TIN",
+    pageNumber: 1,
+    bounds: { x: 0.279, y: 0.261, width: 0.20, height: 0.034 },
+    binding: { path: "recipient.tin" },
+    formatting: { type: "ssn", align: "center", fontSize: 10 }
+  },
+  {
+    id: "nec_nonemployee_comp",
+    label: "Box 1 - Nonemployee Comp",
+    pageNumber: 1,
+    bounds: { x: 0.52, y: 0.125, width: 0.42, height: 0.034 },
+    binding: { path: "financials.nonemployeeComp" },
+    formatting: { type: "currency", align: "right", fontSize: 9 }
+  }
+];
+
 export default function Home() {
-  const [template, setTemplate] = useState<'w9' | 'f1040'>('w9');
+  const [template, setTemplate] = useState<'w9' | 'f1040' | 'w4' | 'w2' | '1099nec'>('w9');
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [jsonData, setJsonData] = useState<any>(initialW9Data);
   const [annotations, setAnnotations] = useState<Annotation[]>(defaultW9Annotations);
@@ -222,15 +393,24 @@ export default function Home() {
   })();
 
   // Switch template configs
-  const handleTemplateChange = (newTemp: 'w9' | 'f1040') => {
+  const handleTemplateChange = (newTemp: 'w9' | 'f1040' | 'w4' | 'w2' | '1099nec') => {
     setTemplate(newTemp);
     setSelectedId(null);
     if (newTemp === 'w9') {
       setJsonData(initialW9Data);
       setAnnotations(defaultW9Annotations);
-    } else {
+    } else if (newTemp === 'f1040') {
       setJsonData(initial1040Data);
       setAnnotations(default1040Annotations);
+    } else if (newTemp === 'w4') {
+      setJsonData(initialW4Data);
+      setAnnotations(defaultW4Annotations);
+    } else if (newTemp === 'w2') {
+      setJsonData(initialW2Data);
+      setAnnotations(defaultW2Annotations);
+    } else if (newTemp === '1099nec') {
+      setJsonData(initial1099Data);
+      setAnnotations(default1099Annotations);
     }
   };
 
@@ -251,8 +431,24 @@ export default function Home() {
   const handleExport = () => {
     const specPayload = {
       formMetadata: {
-        id: template === 'w9' ? 'irs_w9' : 'irs_1040',
-        name: template === 'w9' ? 'Request for Taxpayer Identification' : 'Individual Income Tax Return',
+        id: template === 'w9' 
+          ? 'irs_w9' 
+          : template === 'f1040' 
+          ? 'irs_1040' 
+          : template === 'w4' 
+          ? 'irs_w4' 
+          : template === 'w2' 
+          ? 'irs_w2' 
+          : 'irs_1099nec',
+        name: template === 'w9' 
+          ? 'Request for Taxpayer Identification' 
+          : template === 'f1040' 
+          ? 'Individual Income Tax Return' 
+          : template === 'w4' 
+          ? 'Employee\'s Withholding Certificate' 
+          : template === 'w2' 
+          ? 'Wage and Tax Statement' 
+          : 'Nonemployee Compensation',
         version: '2025',
         originalPageSize: { width: 612, height: 792 } // standard points (8.5x11 inches)
       },
@@ -516,6 +712,36 @@ export default function Home() {
           >
             Form 1040
           </button>
+          <button
+            onClick={() => handleTemplateChange('w4')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+              template === 'w4'
+                ? 'bg-slate-850 text-teal-400 border border-slate-800 shadow-inner'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Form W-4
+          </button>
+          <button
+            onClick={() => handleTemplateChange('w2')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+              template === 'w2'
+                ? 'bg-slate-850 text-teal-400 border border-slate-800 shadow-inner'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Form W-2
+          </button>
+          <button
+            onClick={() => handleTemplateChange('1099nec')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+              template === '1099nec'
+                ? 'bg-slate-850 text-teal-400 border border-slate-800 shadow-inner'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Form 1099-NEC
+          </button>
         </div>
 
         {/* Config Utilities */}
@@ -709,10 +935,22 @@ export default function Home() {
                           'taxpayer.isMarriedJointly',
                           'taxpayer.isMarriedSeparately'
                         ];
+                        // Mutually exclusive Form W-4 Filing Statuses
+                        const w4StatusPaths = [
+                          'taxpayer.isSingle',
+                          'taxpayer.isMarriedJointly',
+                          'taxpayer.isHeadOfHousehold'
+                        ];
                         
                         if (value === true) {
                           if (w9ClassificationPaths.includes(path)) {
                             w9ClassificationPaths.forEach((p) => {
+                              if (p !== path) {
+                                nextData = setPath(nextData, p, false);
+                              }
+                            });
+                          } else if (template === 'w4' && w4StatusPaths.includes(path)) {
+                            w4StatusPaths.forEach((p) => {
                               if (p !== path) {
                                 nextData = setPath(nextData, p, false);
                               }

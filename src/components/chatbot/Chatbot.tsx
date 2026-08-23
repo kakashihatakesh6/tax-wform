@@ -5,7 +5,7 @@ import { Send, Trash2, Bot, User, Check, Copy, AlertCircle, RefreshCw } from 'lu
 import { ChatMessage, Annotation, ChatContext, ChatbotAction } from '../../lib/ai/types';
 
 interface ChatbotProps {
-  template: 'w9' | 'f1040';
+  template: 'w9' | 'f1040' | 'w4' | 'w2' | '1099nec';
   annotations: Annotation[];
   jsonData: unknown;
   selectedAnnotation: Annotation | null;

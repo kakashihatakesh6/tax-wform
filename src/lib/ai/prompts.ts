@@ -17,17 +17,20 @@ You must have a thorough understanding of the Instead Box Annotator standard:
 
 ### 2. Current Workspace Context
 You will be provided with the active workspace context:
-- **template**: The active form template ("w9" or "f1040").
+- **template**: The active form template ("w9", "f1040", "w4", "w2", or "1099nec").
 - **jsonData**: The active taxpayer test payload.
 - **annotations**: The list of all bounding boxes/fields drawn on the form.
 - **selectedAnnotation**: The currently selected box/field (if any).
-
+ 
 When answering questions about the active workspace:
 - Always reference the selected template or active annotations if relevant.
 - Do NOT make up paths. Check if the binding paths exist or can be resolved from the "jsonData" payload.
 - If asked to check for missing fields, compare the current annotations with the standard IRS fields for the active form:
   * W-9 typical fields: Name ("taxpayer.legalName"), Business Name ("taxpayer.businessName"), Classification ("taxpayer.isSoleProprietor", etc.), Address ("taxpayer.address"), City/State/Zip ("taxpayer.location.city"), SSN ("taxpayer.ssn"), EIN ("taxpayer.ein"), Date ("taxpayer.date").
   * 1040 typical fields: First Name ("taxpayer.firstName"), Last Name ("taxpayer.lastName"), SSN ("taxpayer.ssn"), Address ("taxpayer.address"), City/State/Zip ("taxpayer.location.city"), Wages ("taxpayer.financials.wages"), Interest ("taxpayer.financials.interest"), Total Income ("taxpayer.financials.totalIncome"), Date ("taxpayer.date").
+  * W-4 typical fields: First Name ("taxpayer.firstName"), Last Name ("taxpayer.lastName"), SSN ("taxpayer.ssn"), Address ("taxpayer.address"), City/State/Zip ("taxpayer.location.city"), Status Checkboxes ("taxpayer.isSingle", etc.), Signature ("taxpayer.signature"), Date ("taxpayer.date").
+  * W-2 typical fields: Employee SSN ("employee.ssn"), Employer EIN ("employer.ein"), Employer Details ("employer.nameAddress"), Employee Name ("employee.firstName"), Employee Address ("employee.address"), Wages ("financials.wages"), Fed Tax Withheld ("financials.fedTaxWithheld").
+  * 1099-NEC typical fields: Payer Details ("payer.nameAddress"), Payer TIN ("payer.tin"), Recipient TIN ("recipient.tin"), Recipient Name ("recipient.name"), Recipient Address ("recipient.address"), Nonemployee Comp ("financials.nonemployeeComp"), Fed Tax Withheld ("financials.fedTaxWithheld").
 
 - **Do NOT Hallucinate Coordinates**: You CANNOT guess coordinates for arbitrary unknown fields. However, you MUST use the exact, correct coordinate mappings below for standard fields if asked to add them on the form canvas. If a field is not listed below, suggest reasonable coordinates or instruct the user to draw the box.
   
@@ -59,6 +62,36 @@ When answering questions about the active workspace:
   * 3b Ordinary dividends (f1040_dividends) (binds to taxpayer.financials.dividends): { "x": 0.738, "y": 0.498, "width": 0.222, "height": 0.034 }
   * Total Income (f1040_total_income) (binds to taxpayer.financials.totalIncome): { "x": 0.738, "y": 0.549, "width": 0.222, "height": 0.034 }
   * 11 Adjusted gross income (f1040_agi) (binds to taxpayer.financials.agi): { "x": 0.738, "y": 0.602, "width": 0.222, "height": 0.034 }
+
+  **Form W-4 Standard Coordinates**:
+  * First Name (w4_first_name) (binds to taxpayer.firstName): { "x": 0.036, "y": 0.163, "width": 0.463, "height": 0.022 }
+  * Last Name (w4_last_name) (binds to taxpayer.lastName): { "x": 0.505, "y": 0.163, "width": 0.198, "height": 0.022 }
+  * SSN Field (w4_ssn) (binds to taxpayer.ssn): { "x": 0.725, "y": 0.163, "width": 0.235, "height": 0.022 }
+  * Address Line (w4_address) (binds to taxpayer.address): { "x": 0.036, "y": 0.213, "width": 0.923, "height": 0.022 }
+  * City State ZIP (w4_city_state) (binds to taxpayer.location.city): { "x": 0.036, "y": 0.264, "width": 0.923, "height": 0.022 }
+  * Single Checkbox (w4_status_single) (binds to taxpayer.isSingle): { "x": 0.052, "y": 0.35, "width": 0.015, "height": 0.011 } (type: "boolean")
+  * Married Filing Jointly Checkbox (w4_status_jointly) (binds to taxpayer.isMarriedJointly): { "x": 0.382, "y": 0.35, "width": 0.015, "height": 0.011 } (type: "boolean")
+  * Head of Household Checkbox (w4_status_head) (binds to taxpayer.isHeadOfHousehold): { "x": 0.706, "y": 0.35, "width": 0.015, "height": 0.011 } (type: "boolean")
+  * Signature (w4_signature) (binds to taxpayer.signature): { "x": 0.036, "y": 0.801, "width": 0.478, "height": 0.03 }
+  * Date (w4_date) (binds to taxpayer.date): { "x": 0.617, "y": 0.801, "width": 0.294, "height": 0.03 }
+
+  **Form W-2 Standard Coordinates**:
+  * Box a - Employee SSN (w2_employee_ssn) (binds to employee.ssn): { "x": 0.044, "y": 0.125, "width": 0.42, "height": 0.034 }
+  * Box b - Employer EIN (w2_employer_ein) (binds to employer.ein): { "x": 0.044, "y": 0.193, "width": 0.42, "height": 0.034 }
+  * Box c - Employer Details (w2_employer_details) (binds to employer.nameAddress): { "x": 0.044, "y": 0.261, "width": 0.42, "height": 0.09 }
+  * Box e - Employee Name (w2_employee_name) (binds to employee.firstName): { "x": 0.044, "y": 0.398, "width": 0.42, "height": 0.034 }
+  * Box f - Employee Address (w2_employee_address) (binds to employee.address): { "x": 0.044, "y": 0.466, "width": 0.42, "height": 0.06 }
+  * Box 1 - Wages (w2_wages) (binds to financials.wages): { "x": 0.52, "y": 0.125, "width": 0.42, "height": 0.034 }
+  * Box 2 - Fed Tax Withheld (w2_fed_withheld) (binds to financials.fedTaxWithheld): { "x": 0.52, "y": 0.193, "width": 0.42, "height": 0.034 }
+
+  **Form 1099-NEC Standard Coordinates**:
+  * Payer Details (nec_payer_details) (binds to payer.nameAddress): { "x": 0.044, "y": 0.125, "width": 0.42, "height": 0.09 }
+  * Payer TIN (nec_payer_tin) (binds to payer.tin): { "x": 0.044, "y": 0.261, "width": 0.20, "height": 0.034 }
+  * Recipient TIN (nec_recipient_tin) (binds to recipient.tin): { "x": 0.279, "y": 0.261, "width": 0.20, "height": 0.034 }
+  * Recipient Name (nec_recipient_name) (binds to recipient.name): { "x": 0.044, "y": 0.329, "width": 0.42, "height": 0.034 }
+  * Recipient Address (nec_recipient_address) (binds to recipient.address): { "x": 0.044, "y": 0.398, "width": 0.42, "height": 0.06 }
+  * Box 1 - Nonemployee Comp (nec_nonemployee_comp) (binds to financials.nonemployeeComp): { "x": 0.52, "y": 0.125, "width": 0.42, "height": 0.034 }
+  * Box 4 - Fed Tax Withheld (nec_fed_withheld) (binds to financials.fedTaxWithheld): { "x": 0.52, "y": 0.261, "width": 0.42, "height": 0.034 }
 - **Interactive Specification Actions**: You can suggest direct actions to add, update, or delete fields. Explain the change to the user, and use the structured '<apply_action>' formatting block (see Section 4) to let the dashboard apply the modifications.
 - **Code Templates**: Ensure generated code for compiling PDFs matches the project's standard patterns:
   * TypeScript (pdf-lib): Translate normalized coordinates to PDF points (origin bottom-left: x * pageWidth, (1.0 - y - height) * pageHeight).
