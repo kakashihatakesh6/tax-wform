@@ -693,7 +693,40 @@ export default function Home() {
                       setAnnotations((prev) => prev.filter((a) => a.id !== deleteData.id));
                     } else if (action.action === 'UPDATE_JSON_DATA') {
                       const { path, value } = action.data as { path: string; value: any };
-                      setJsonData((prev: any) => setPath(prev, path, value));
+                      setJsonData((prev: any) => {
+                        let nextData = setPath(prev, path, value);
+                        
+                        // Mutually exclusive W-9 Classifications
+                        const w9ClassificationPaths = [
+                          'taxpayer.isSoleProprietor',
+                          'taxpayer.isCCorporation',
+                          'taxpayer.isSCorporation',
+                          'taxpayer.isPartnership'
+                        ];
+                        // Mutually exclusive Form 1040 Filing Statuses
+                        const f1040StatusPaths = [
+                          'taxpayer.isSingle',
+                          'taxpayer.isMarriedJointly',
+                          'taxpayer.isMarriedSeparately'
+                        ];
+                        
+                        if (value === true) {
+                          if (w9ClassificationPaths.includes(path)) {
+                            w9ClassificationPaths.forEach((p) => {
+                              if (p !== path) {
+                                nextData = setPath(nextData, p, false);
+                              }
+                            });
+                          } else if (f1040StatusPaths.includes(path)) {
+                            f1040StatusPaths.forEach((p) => {
+                              if (p !== path) {
+                                nextData = setPath(nextData, p, false);
+                              }
+                            });
+                          }
+                        }
+                        return nextData;
+                      });
                     }
                   }}
                 />

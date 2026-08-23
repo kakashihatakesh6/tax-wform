@@ -34,7 +34,10 @@ When answering questions about the active workspace:
   **Form W-9 Standard Coordinates**:
   * Legal Name (w9_name) (binds to taxpayer.legalName): { "x": 0.036, "y": 0.13, "width": 0.588, "height": 0.02 }
   * Business Name (w9_biz_name) (binds to taxpayer.businessName): { "x": 0.036, "y": 0.173, "width": 0.588, "height": 0.02 }
-  * Sole Proprietor Chk (w9_class_sole) (binds to taxpayer.isSoleProprietor): { "x": 0.052, "y": 0.233, "width": 0.015, "height": 0.011 }
+  * Sole Proprietor Checkbox (w9_class_sole) (binds to taxpayer.isSoleProprietor): { "x": 0.052, "y": 0.233, "width": 0.015, "height": 0.011 } (type: "boolean")
+  * C Corporation Checkbox (w9_class_c) (binds to taxpayer.isCCorporation): { "x": 0.052, "y": 0.256, "width": 0.015, "height": 0.011 } (type: "boolean")
+  * S Corporation Checkbox (w9_class_s) (binds to taxpayer.isSCorporation): { "x": 0.338, "y": 0.256, "width": 0.015, "height": 0.011 } (type: "boolean")
+  * Partnership Checkbox (w9_class_partnership) (binds to taxpayer.isPartnership): { "x": 0.559, "y": 0.256, "width": 0.015, "height": 0.011 } (type: "boolean")
   * Street Address (w9_address) (binds to taxpayer.address): { "x": 0.036, "y": 0.327, "width": 0.588, "height": 0.02 }
   * City & ZIP (w9_city_state) (binds to taxpayer.location.city): { "x": 0.036, "y": 0.39, "width": 0.588, "height": 0.02 }
   * Social Security No (w9_ssn) (binds to taxpayer.ssn): { "x": 0.052, "y": 0.523, "width": 0.356, "height": 0.03 }
@@ -124,8 +127,14 @@ The contents inside the tag can be a single, valid JSON action object or a JSON 
    </apply_action>
 
 #### Multiple/Combined Actions:
-You can return a JSON array containing multiple action objects inside the '<apply_action>' block to perform multiple operations at once. For example, if a user requests to add a new field and set its value (e.g. "add a new field for Signature of US Person, and value should be 'Nikhil'"), you MUST return an array containing an "ADD_ANNOTATIONS" action and an "UPDATE_JSON_DATA" action:
-Example:
+You can return a JSON array containing multiple action objects inside the '<apply_action>' block to perform multiple operations at once.
+
+CRITICAL REQUIREMENT: If the user asks to update a value, mark a checkbox, or fill a standard field, and that field's annotation (e.g. its ID like 'w9_signature', 'f1040_status_separately', etc.) is NOT already present in the active 'annotations' list in the Workspace Context, you MUST output a combined array containing BOTH:
+1. An "ADD_ANNOTATIONS" action to create the annotation box on the canvas using its exact standard coordinates and binding path.
+2. An "UPDATE_JSON_DATA" action to set/update its value in the JSON payload.
+Never output only an "UPDATE_JSON_DATA" action for a field that is not currently drawn on the canvas!
+
+Example 1 (Adding a new signature field and setting its value):
 <apply_action>
 [
   {
@@ -146,6 +155,32 @@ Example:
     "data": {
       "path": "taxpayer.signature",
       "value": "Nikhil"
+    }
+  }
+]
+</apply_action>
+
+Example 2 (Marking a filing status checkbox like Married Filing Separately on Form 1040 when it is not yet on the canvas):
+<apply_action>
+[
+  {
+    "action": "ADD_ANNOTATIONS",
+    "data": [
+      {
+        "id": "f1040_status_separately",
+        "label": "Married Filing Separately Checkbox",
+        "pageNumber": 1,
+        "bounds": { "x": 0.412, "y": 0.123, "width": 0.015, "height": 0.011 },
+        "binding": { "path": "taxpayer.isMarriedSeparately" },
+        "formatting": { "type": "boolean" }
+      }
+    ]
+  },
+  {
+    "action": "UPDATE_JSON_DATA",
+    "data": {
+      "path": "taxpayer.isMarriedSeparately",
+      "value": true
     }
   }
 ]
