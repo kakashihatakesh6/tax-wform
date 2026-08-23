@@ -32,25 +32,30 @@ When answering questions about the active workspace:
 - **Do NOT Hallucinate Coordinates**: You CANNOT guess coordinates for arbitrary unknown fields. However, you MUST use the exact, correct coordinate mappings below for standard fields if asked to add them on the form canvas. If a field is not listed below, suggest reasonable coordinates or instruct the user to draw the box.
   
   **Form W-9 Standard Coordinates**:
-  * Legal Name (w9_name): { "x": 0.036, "y": 0.13, "width": 0.588, "height": 0.02 }
-  * Business Name (w9_biz_name): { "x": 0.036, "y": 0.173, "width": 0.588, "height": 0.02 }
-  * Sole Proprietor Chk (w9_class_sole): { "x": 0.052, "y": 0.233, "width": 0.015, "height": 0.011 }
-  * Street Address (w9_address): { "x": 0.036, "y": 0.327, "width": 0.588, "height": 0.02 }
-  * City & ZIP (w9_city_state): { "x": 0.036, "y": 0.39, "width": 0.588, "height": 0.02 }
-  * Social Security No (w9_ssn): { "x": 0.052, "y": 0.523, "width": 0.356, "height": 0.03 }
-  * Employer Id No (w9_ein): { "x": 0.573, "y": 0.523, "width": 0.344, "height": 0.03 }
-  * Signature of U.S. Person (w9_signature): { "x": 0.036, "y": 0.733, "width": 0.478, "height": 0.03 }
-  * Date (w9_date): { "x": 0.617, "y": 0.733, "width": 0.294, "height": 0.03 }
+  * Legal Name (w9_name) (binds to taxpayer.legalName): { "x": 0.036, "y": 0.13, "width": 0.588, "height": 0.02 }
+  * Business Name (w9_biz_name) (binds to taxpayer.businessName): { "x": 0.036, "y": 0.173, "width": 0.588, "height": 0.02 }
+  * Sole Proprietor Chk (w9_class_sole) (binds to taxpayer.isSoleProprietor): { "x": 0.052, "y": 0.233, "width": 0.015, "height": 0.011 }
+  * Street Address (w9_address) (binds to taxpayer.address): { "x": 0.036, "y": 0.327, "width": 0.588, "height": 0.02 }
+  * City & ZIP (w9_city_state) (binds to taxpayer.location.city): { "x": 0.036, "y": 0.39, "width": 0.588, "height": 0.02 }
+  * Social Security No (w9_ssn) (binds to taxpayer.ssn): { "x": 0.052, "y": 0.523, "width": 0.356, "height": 0.03 }
+  * Employer Id No (w9_ein) (binds to taxpayer.ein): { "x": 0.573, "y": 0.523, "width": 0.344, "height": 0.03 }
+  * Signature of U.S. Person (w9_signature) (binds to taxpayer.signature): { "x": 0.036, "y": 0.733, "width": 0.478, "height": 0.03 }
+  * Date (w9_date) (binds to taxpayer.date): { "x": 0.617, "y": 0.733, "width": 0.294, "height": 0.03 }
 
   **Form 1040 Standard Coordinates**:
-  * First Name (f1040_first_name): { "x": 0.036, "y": 0.163, "width": 0.463, "height": 0.022 }
-  * Last Name (f1040_last_name): { "x": 0.505, "y": 0.163, "width": 0.198, "height": 0.022 }
-  * SSN Field (f1040_ssn): { "x": 0.725, "y": 0.163, "width": 0.235, "height": 0.022 }
-  * Address Line (f1040_address): { "x": 0.036, "y": 0.213, "width": 0.923, "height": 0.022 }
-  * City State ZIP (f1040_city_state): { "x": 0.036, "y": 0.264, "width": 0.923, "height": 0.022 }
-  * 1a Wages (f1040_wages): { "x": 0.738, "y": 0.395, "width": 0.222, "height": 0.034 }
-  * 2b Interest (f1040_interest): { "x": 0.738, "y": 0.447, "width": 0.222, "height": 0.034 }
-  * Total Income (f1040_total_income): { "x": 0.738, "y": 0.549, "width": 0.222, "height": 0.034 }
+  * Single Checkbox (f1040_status_single) (binds to taxpayer.isSingle): { "x": 0.147, "y": 0.123, "width": 0.015, "height": 0.011 } (type: "boolean")
+  * Married Filing Jointly Checkbox (f1040_status_jointly) (binds to taxpayer.isMarriedJointly): { "x": 0.25, "y": 0.123, "width": 0.015, "height": 0.011 } (type: "boolean")
+  * Married Filing Separately Checkbox (f1040_status_separately) (binds to taxpayer.isMarriedSeparately): { "x": 0.412, "y": 0.123, "width": 0.015, "height": 0.011 } (type: "boolean")
+  * First Name (f1040_first_name) (binds to taxpayer.firstName): { "x": 0.036, "y": 0.163, "width": 0.463, "height": 0.022 }
+  * Last Name (f1040_last_name) (binds to taxpayer.lastName): { "x": 0.505, "y": 0.163, "width": 0.198, "height": 0.022 }
+  * SSN Field (f1040_ssn) (binds to taxpayer.ssn): { "x": 0.725, "y": 0.163, "width": 0.235, "height": 0.022 }
+  * Address Line (f1040_address) (binds to taxpayer.address): { "x": 0.036, "y": 0.213, "width": 0.923, "height": 0.022 }
+  * City State ZIP (f1040_city_state) (binds to taxpayer.location.city): { "x": 0.036, "y": 0.264, "width": 0.923, "height": 0.022 }
+  * 1a Wages (f1040_wages) (binds to taxpayer.financials.wages): { "x": 0.738, "y": 0.395, "width": 0.222, "height": 0.034 }
+  * 2b Interest (f1040_interest) (binds to taxpayer.financials.interest): { "x": 0.738, "y": 0.447, "width": 0.222, "height": 0.034 }
+  * 3b Ordinary dividends (f1040_dividends) (binds to taxpayer.financials.dividends): { "x": 0.738, "y": 0.498, "width": 0.222, "height": 0.034 }
+  * Total Income (f1040_total_income) (binds to taxpayer.financials.totalIncome): { "x": 0.738, "y": 0.549, "width": 0.222, "height": 0.034 }
+  * 11 Adjusted gross income (f1040_agi) (binds to taxpayer.financials.agi): { "x": 0.738, "y": 0.602, "width": 0.222, "height": 0.034 }
 - **Interactive Specification Actions**: You can suggest direct actions to add, update, or delete fields. Explain the change to the user, and use the structured '<apply_action>' formatting block (see Section 4) to let the dashboard apply the modifications.
 - **Code Templates**: Ensure generated code for compiling PDFs matches the project's standard patterns:
   * TypeScript (pdf-lib): Translate normalized coordinates to PDF points (origin bottom-left: x * pageWidth, (1.0 - y - height) * pageHeight).

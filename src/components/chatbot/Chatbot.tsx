@@ -309,12 +309,11 @@ export default function Chatbot({
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Suggested Questions</span>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { label: '✍️ Bind W-9 Signature', query: 'Directly add the signature and signature date fields to Form W-9' },
-                { label: '📄 Bind W-9 Profile', query: 'Directly add the legal name, address, and city fields to Form W-9' },
-                { label: '⚙️ Format Selected Field', query: 'Update my selected annotation to be uppercase, centered, and font size 12' },
+                { label: '⚙️ Format Select Field', query: 'Update my selected annotation to be uppercase, centered, and font size 12' },
                 { label: '🔍 Review Annotations', query: 'Review my current annotations. Are there any errors or missing fields?' },
-                { label: '🛠️ TS pdf-lib compiler', query: 'Generate a TypeScript function using pdf-lib to compile and burn my active annotations on a blank PDF.' },
-                { label: '🐍 Python ReportLab compiler', query: 'Generate Python ReportLab code for compiling my current annotations.' }
+                { label: 'update filing status, mark checkbox of married filling seperately', query: 'update filing status, mark checkbox of married filling seperately' },
+                { label: 'create a new field for Signature of U.S. Person and value should be "Nikhil Dasar"', query: 'create a new field for Signature of U.S. Person and value should be "Nikhil Dasar"' },
+                { label: 'Update the Address to "4th Street, MA, USA"', query: 'Update the Address to "4th Street, MA, USA"' }
               ].map((s, i) => (
                 <button
                   key={i}
