@@ -4,9 +4,9 @@ import React, { useState, useEffect } from 'react';
 import FormCanvas from '../components/FormCanvas';
 import JSONPayloadEditor from '../components/JSONPayloadEditor';
 import InspectorSidebar from '../components/InspectorSidebar';
-import CodeGenerator from '../components/CodeGenerator';
-import { extractPaths, resolvePath } from '../utils/pathResolver';
-import { Layers, FileJson, FileText, Download, Upload, HelpCircle, Code } from 'lucide-react';
+import Chatbot from '../components/chatbot/Chatbot';
+import { extractPaths, resolvePath, setPath } from '../utils/pathResolver';
+import { Layers, FileJson, FileText, Download, Upload, HelpCircle, Bot } from 'lucide-react';
 
 interface Annotation {
   id: string;
@@ -26,7 +26,7 @@ interface Annotation {
   };
 }
 
-// Pre-defined taxpayer dataset for both forms
+// Pre-defined taxpayer dataset for W-9
 const initialW9Data = {
   taxpayer: {
     legalName: "Nikhil Agarwal",
@@ -44,6 +44,7 @@ const initialW9Data = {
   }
 };
 
+// Pre-defined taxpayer dataset for 1040
 const initial1040Data = {
   taxpayer: {
     firstName: "Nikhil",
@@ -63,6 +64,68 @@ const initial1040Data = {
       agi: 188470.40
     },
     date: "21-08-2026"
+  }
+};
+
+// Pre-defined taxpayer dataset for W-4
+const initialW4Data = {
+  taxpayer: {
+    firstName: "Nikhil",
+    lastName: "Agarwal",
+    ssn: "123456789",
+    address: "456 Main St, Apt 2B",
+    location: {
+      city: "Boston, MA",
+      zip: "02108"
+    },
+    isSingle: true,
+    isMarriedJointly: false,
+    isHeadOfHousehold: false,
+    signature: "Nikhil Agarwal",
+    date: "21-08-2026"
+  }
+};
+
+// Pre-defined taxpayer dataset for W-2
+const initialW2Data = {
+  employer: {
+    ein: "987654321",
+    nameAddress: "Agarwal Enterprises Corp, 100 Tech Way, Boston, MA 02108"
+  },
+  employee: {
+    ssn: "123456789",
+    firstName: "Nikhil",
+    lastName: "Agarwal",
+    address: "456 Main St, Apt 2B",
+    location: {
+      city: "Boston, MA",
+      zip: "02108"
+    }
+  },
+  financials: {
+    wages: 125000.00,
+    fedTaxWithheld: 18200.00
+  }
+};
+
+// Pre-defined taxpayer dataset for 1099-NEC
+const initial1099Data = {
+  payer: {
+    tin: "121212121",
+    nameAddress: "Instead Technologies Inc, 500 Innovators Blvd, San Francisco, CA 94107"
+  },
+  recipient: {
+    tin: "123456789",
+    name: "Nikhil Agarwal",
+    address: "456 Main St, Apt 2B",
+    location: {
+      city: "Boston, MA",
+      zip: "02108"
+    }
+  },
+  financials: {
+    nonemployeeComp: 75000.00,
+    fedTaxWithheld: 0.00
   }
 };
 
@@ -202,38 +265,154 @@ const default1040Annotations: Annotation[] = [
   }
 ];
 
+// Default pre-loaded annotations for W-4
+const defaultW4Annotations: Annotation[] = [
+  {
+    id: "w4_first_name",
+    label: "First Name",
+    pageNumber: 1,
+    bounds: { x: 0.036, y: 0.163, width: 0.463, height: 0.022 },
+    binding: { path: "taxpayer.firstName" },
+    formatting: { type: "text", align: "left", fontSize: 10, case: "upper" }
+  },
+  {
+    id: "w4_last_name",
+    label: "Last Name",
+    pageNumber: 1,
+    bounds: { x: 0.505, y: 0.163, width: 0.198, height: 0.022 },
+    binding: { path: "taxpayer.lastName" },
+    formatting: { type: "text", align: "left", fontSize: 10, case: "upper" }
+  },
+  {
+    id: "w4_ssn",
+    label: "SSN Field",
+    pageNumber: 1,
+    bounds: { x: 0.725, y: 0.163, width: 0.235, height: 0.022 },
+    binding: { path: "taxpayer.ssn" },
+    formatting: { type: "ssn", align: "center", fontSize: 10 }
+  },
+  {
+    id: "w4_address",
+    label: "Address Line",
+    pageNumber: 1,
+    bounds: { x: 0.036, y: 0.213, width: 0.923, height: 0.022 },
+    binding: { path: "taxpayer.address" },
+    formatting: { type: "text", align: "left", fontSize: 10 }
+  },
+  {
+    id: "w4_city_state",
+    label: "City State ZIP",
+    pageNumber: 1,
+    bounds: { x: 0.036, y: 0.264, width: 0.923, height: 0.022 },
+    binding: { path: "taxpayer.location.city" },
+    formatting: { type: "text", align: "left", fontSize: 10 }
+  },
+  {
+    id: "w4_status_single",
+    label: "Single Checkbox",
+    pageNumber: 1,
+    bounds: { x: 0.052, y: 0.35, width: 0.015, height: 0.011 },
+    binding: { path: "taxpayer.isSingle" },
+    formatting: { type: "boolean" }
+  }
+];
+
+// Default pre-loaded annotations for W-2
+const defaultW2Annotations: Annotation[] = [
+  {
+    id: "w2_employee_ssn",
+    label: "Box a - Employee SSN",
+    pageNumber: 1,
+    bounds: { x: 0.044, y: 0.125, width: 0.42, height: 0.034 },
+    binding: { path: "employee.ssn" },
+    formatting: { type: "ssn", align: "center", fontSize: 10 }
+  },
+  {
+    id: "w2_employer_ein",
+    label: "Box b - Employer EIN",
+    pageNumber: 1,
+    bounds: { x: 0.044, y: 0.193, width: 0.42, height: 0.034 },
+    binding: { path: "employer.ein" },
+    formatting: { type: "ein", align: "center", fontSize: 10 }
+  },
+  {
+    id: "w2_wages",
+    label: "Box 1 - Wages, Tips",
+    pageNumber: 1,
+    bounds: { x: 0.52, y: 0.125, width: 0.42, height: 0.034 },
+    binding: { path: "financials.wages" },
+    formatting: { type: "currency", align: "right", fontSize: 9 }
+  }
+];
+
+// Default pre-loaded annotations for 1099-NEC
+const default1099Annotations: Annotation[] = [
+  {
+    id: "nec_payer_tin",
+    label: "Payer TIN",
+    pageNumber: 1,
+    bounds: { x: 0.044, y: 0.261, width: 0.20, height: 0.034 },
+    binding: { path: "payer.tin" },
+    formatting: { type: "ein", align: "center", fontSize: 10 }
+  },
+  {
+    id: "nec_recipient_tin",
+    label: "Recipient TIN",
+    pageNumber: 1,
+    bounds: { x: 0.279, y: 0.261, width: 0.20, height: 0.034 },
+    binding: { path: "recipient.tin" },
+    formatting: { type: "ssn", align: "center", fontSize: 10 }
+  },
+  {
+    id: "nec_nonemployee_comp",
+    label: "Box 1 - Nonemployee Comp",
+    pageNumber: 1,
+    bounds: { x: 0.52, y: 0.125, width: 0.42, height: 0.034 },
+    binding: { path: "financials.nonemployeeComp" },
+    formatting: { type: "currency", align: "right", fontSize: 9 }
+  }
+];
+
 export default function Home() {
-  const [template, setTemplate] = useState<'w9' | 'f1040'>('w9');
+  const [template, setTemplate] = useState<'w9' | 'f1040' | 'w4' | 'w2' | '1099nec'>('w9');
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [jsonData, setJsonData] = useState<any>(initialW9Data);
   const [annotations, setAnnotations] = useState<Annotation[]>(defaultW9Annotations);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   
-  // Right layout tabs: 'editor' (JSON payload) or 'code' (Dev Spec)
-  const [activeRightTab, setActiveRightTab] = useState<'editor' | 'code'>('editor');
-  const [availablePaths, setAvailablePaths] = useState<string[]>([]);
+  // Right layout tabs: 'editor' (JSON payload) or 'chat' (AI Chatbot)
+  const [activeRightTab, setActiveRightTab] = useState<'editor' | 'chat'>('chat');
+
+  // Re-extract paths dynamically whenever json edits happen to sync autocomplete options
+  const availablePaths = (() => {
+    try {
+      return extractPaths(jsonData).map((p) => p.path);
+    } catch (e) {
+      return [];
+    }
+  })();
 
   // Switch template configs
-  const handleTemplateChange = (newTemp: 'w9' | 'f1040') => {
+  const handleTemplateChange = (newTemp: 'w9' | 'f1040' | 'w4' | 'w2' | '1099nec') => {
     setTemplate(newTemp);
     setSelectedId(null);
     if (newTemp === 'w9') {
       setJsonData(initialW9Data);
       setAnnotations(defaultW9Annotations);
-    } else {
+    } else if (newTemp === 'f1040') {
       setJsonData(initial1040Data);
       setAnnotations(default1040Annotations);
+    } else if (newTemp === 'w4') {
+      setJsonData(initialW4Data);
+      setAnnotations(defaultW4Annotations);
+    } else if (newTemp === 'w2') {
+      setJsonData(initialW2Data);
+      setAnnotations(defaultW2Annotations);
+    } else if (newTemp === '1099nec') {
+      setJsonData(initial1099Data);
+      setAnnotations(default1099Annotations);
     }
   };
-
-  // Re-extract paths whenever json edits happen to sync autocomplete options
-  useEffect(() => {
-    try {
-      const paths = extractPaths(jsonData).map(p => p.path);
-      setAvailablePaths(paths);
-    } catch (e) {
-      // safe bypass
-    }
-  }, [jsonData]);
 
   const handleAddAnnotation = (newAnn: Annotation) => {
     setAnnotations([...annotations, newAnn]);
@@ -252,8 +431,24 @@ export default function Home() {
   const handleExport = () => {
     const specPayload = {
       formMetadata: {
-        id: template === 'w9' ? 'irs_w9' : 'irs_1040',
-        name: template === 'w9' ? 'Request for Taxpayer Identification' : 'Individual Income Tax Return',
+        id: template === 'w9' 
+          ? 'irs_w9' 
+          : template === 'f1040' 
+          ? 'irs_1040' 
+          : template === 'w4' 
+          ? 'irs_w4' 
+          : template === 'w2' 
+          ? 'irs_w2' 
+          : 'irs_1099nec',
+        name: template === 'w9' 
+          ? 'Request for Taxpayer Identification' 
+          : template === 'f1040' 
+          ? 'Individual Income Tax Return' 
+          : template === 'w4' 
+          ? 'Employee\'s Withholding Certificate' 
+          : template === 'w2' 
+          ? 'Wage and Tax Statement' 
+          : 'Nonemployee Compensation',
         version: '2025',
         originalPageSize: { width: 612, height: 792 } // standard points (8.5x11 inches)
       },
@@ -454,120 +649,7 @@ export default function Home() {
     image.src = url;
   };
 
-  // Compile filled SVG and download it as native Word document (.doc) containing the visual filled form with editable text layers
-  const handleSaveWord = () => {
-    const svgElement = document.getElementById('tax-form-svg');
-    if (!svgElement) return;
 
-    // Serialize the clean SVG (without annotations overlay) to a Data URL
-    const svgString = new XMLSerializer().serializeToString(svgElement);
-    const svgBase64 = btoa(unescape(encodeURIComponent(svgString)));
-    const svgDataUrl = 'data:image/svg+xml;base64,' + svgBase64;
-
-    // Render annotations as absolute-positioned editable text layers
-    const overlayHtml = annotations.map((ann) => {
-      const value = getRenderValue(ann);
-      if (!value) return '';
-
-      const bounds = ann.bounds;
-      const x = bounds.x * 680;
-      const y = bounds.y * 880;
-      const width = bounds.width * 680;
-      const height = bounds.height * 880;
-
-      if (ann.formatting.combSpacing?.enabled) {
-        const cleanText = value.replace(/[^a-zA-Z0-9]/g, '');
-        const chars = cleanText.split('');
-        const charCount = ann.formatting.combSpacing.charCount;
-        let charHtml = '';
-
-        for (let i = 0; i < charCount; i++) {
-          const char = chars[i];
-          if (!char) break;
-
-          let charX = 0;
-          let charY = y + height / 2 - 7; // alignment offset
-
-          if (template === 'w9' && ann.formatting.type === 'ssn') {
-            charX = 35 + i * 25 + (i >= 3 ? 10 : 0) + (i >= 5 ? 10 : 0) + 7;
-            charY = 460 + 5;
-          } else if (template === 'w9' && ann.formatting.type === 'ein') {
-            charX = 390 + i * 25 + (i >= 2 ? 12 : 0) + 7;
-            charY = 460 + 5;
-          } else {
-            const colWidth = width / charCount;
-            charX = x + i * colWidth + (colWidth - 8) / 2;
-          }
-
-          charHtml += `
-            <div style="position: absolute; left: ${charX}px; top: ${charY}px; width: 16px; height: 22px; font-family: 'Courier New', monospace; font-size: ${ann.formatting.fontSize || 12}px; font-weight: bold; color: #0f172a; text-align: center; z-index: 2;">
-              ${char}
-            </div>
-          `;
-        }
-        return charHtml;
-      } else {
-        // Standard text
-        let alignStyle = 'text-align: left;';
-        if (ann.formatting.align === 'center') {
-          alignStyle = 'text-align: center;';
-        } else if (ann.formatting.align === 'right') {
-          alignStyle = 'text-align: right;';
-        }
-
-        return `
-          <div style="position: absolute; left: ${x}px; top: ${y + 2}px; width: ${width}px; height: ${height}px; font-family: monospace; font-size: ${ann.formatting.fontSize || 10}px; font-weight: bold; color: #0f172a; ${alignStyle} z-index: 2; overflow: hidden; white-space: nowrap;">
-            ${value}
-          </div>
-        `;
-      }
-    }).join('');
-
-    const wordContent = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-      <head>
-        <meta charset="utf-8">
-        <title>Instead Tax Form Export</title>
-        <!--[if gte mso 9]>
-        <xml>
-          <w:WordDocument>
-            <w:View>Print</w:View>
-            <w:Zoom>100</w:Zoom>
-          </w:WordDocument>
-        </xml>
-        <![endif]-->
-        <style>
-          @page {
-            size: 612pt 792pt;
-            margin: 0;
-          }
-          body {
-            margin: 0;
-            padding: 0;
-            background-color: #ffffff;
-          }
-        </style>
-      </head>
-      <body>
-        <div style="position: relative; width: 680px; height: 880px; margin: 0 auto; page-break-after: always;">
-          <!-- Background Vector Form Image -->
-          <img src="${svgDataUrl}" style="position: absolute; left: 0; top: 0; width: 680px; height: 880px; z-index: 1;" />
-          
-          <!-- Editable Text Overlay Fields -->
-          ${overlayHtml}
-        </div>
-      </body>
-      </html>
-    `;
-
-    const blob = new Blob(['\ufeff' + wordContent], { type: 'application/msword' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${template === 'w9' ? 'w9' : '1040'}_filled.doc`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   // Import custom configurations JSON file
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -630,6 +712,36 @@ export default function Home() {
           >
             Form 1040
           </button>
+          <button
+            onClick={() => handleTemplateChange('w4')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+              template === 'w4'
+                ? 'bg-slate-850 text-teal-400 border border-slate-800 shadow-inner'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Form W-4
+          </button>
+          <button
+            onClick={() => handleTemplateChange('w2')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+              template === 'w2'
+                ? 'bg-slate-850 text-teal-400 border border-slate-800 shadow-inner'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Form W-2
+          </button>
+          <button
+            onClick={() => handleTemplateChange('1099nec')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+              template === '1099nec'
+                ? 'bg-slate-850 text-teal-400 border border-slate-800 shadow-inner'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Form 1099-NEC
+          </button>
         </div>
 
         {/* Config Utilities */}
@@ -649,19 +761,11 @@ export default function Home() {
           </button>
           <button
             onClick={handleSavePDF}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold transition"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs shadow-lg shadow-teal-500/20 hover:scale-102 active:scale-98 transition"
             title="Save Filled Tax Form as PDF"
           >
-            <FileText className="w-3.5 h-3.5 text-teal-400" />
-            Save PDF
-          </button>
-          <button
-            onClick={handleSaveWord}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs shadow-lg shadow-teal-500/20 hover:scale-102 active:scale-98 transition"
-            title="Save Compiled Taxpayer Profile as Word Document"
-          >
             <FileText className="w-3.5 h-3.5" />
-            Save Word
+            Save PDF
           </button>
         </div>
       </header>
@@ -751,15 +855,15 @@ export default function Home() {
               JSON & Map Schema
             </button>
             <button
-              onClick={() => setActiveRightTab('code')}
+              onClick={() => setActiveRightTab('chat')}
               className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
-                activeRightTab === 'code'
+                activeRightTab === 'chat'
                   ? 'border-teal-500 text-teal-400'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Code className="w-3.5 h-3.5" />
-              Dev Specifications
+              <Bot className="w-3.5 h-3.5" />
+              AI Co-Pilot
             </button>
           </div>
 
@@ -792,7 +896,78 @@ export default function Home() {
               </>
             ) : (
               <div className="flex-1 min-h-0">
-                <CodeGenerator />
+                <Chatbot
+                  template={template}
+                  annotations={annotations}
+                  jsonData={jsonData}
+                  selectedAnnotation={selectedAnnotation}
+                  onApplyAction={(action) => {
+                    if (action.action === 'ADD_ANNOTATIONS') {
+                      const dataArray = (Array.isArray(action.data) ? action.data : [action.data]) as Annotation[];
+                      // Avoid duplicates by matching id
+                      const newAnns = dataArray.filter(
+                        (item) => !annotations.some((a) => a.id === item.id)
+                      );
+                      setAnnotations((prev) => [...prev, ...newAnns]);
+                    } else if (action.action === 'UPDATE_ANNOTATION') {
+                      const updateData = action.data as Partial<Annotation>;
+                      setAnnotations((prev) =>
+                        prev.map((a) => (a.id === updateData.id ? { ...a, ...updateData } : a))
+                      );
+                    } else if (action.action === 'DELETE_ANNOTATION') {
+                      const deleteData = action.data as { id: string };
+                      setAnnotations((prev) => prev.filter((a) => a.id !== deleteData.id));
+                    } else if (action.action === 'UPDATE_JSON_DATA') {
+                      const { path, value } = action.data as { path: string; value: any };
+                      setJsonData((prev: any) => {
+                        let nextData = setPath(prev, path, value);
+                        
+                        // Mutually exclusive W-9 Classifications
+                        const w9ClassificationPaths = [
+                          'taxpayer.isSoleProprietor',
+                          'taxpayer.isCCorporation',
+                          'taxpayer.isSCorporation',
+                          'taxpayer.isPartnership'
+                        ];
+                        // Mutually exclusive Form 1040 Filing Statuses
+                        const f1040StatusPaths = [
+                          'taxpayer.isSingle',
+                          'taxpayer.isMarriedJointly',
+                          'taxpayer.isMarriedSeparately'
+                        ];
+                        // Mutually exclusive Form W-4 Filing Statuses
+                        const w4StatusPaths = [
+                          'taxpayer.isSingle',
+                          'taxpayer.isMarriedJointly',
+                          'taxpayer.isHeadOfHousehold'
+                        ];
+                        
+                        if (value === true) {
+                          if (w9ClassificationPaths.includes(path)) {
+                            w9ClassificationPaths.forEach((p) => {
+                              if (p !== path) {
+                                nextData = setPath(nextData, p, false);
+                              }
+                            });
+                          } else if (template === 'w4' && w4StatusPaths.includes(path)) {
+                            w4StatusPaths.forEach((p) => {
+                              if (p !== path) {
+                                nextData = setPath(nextData, p, false);
+                              }
+                            });
+                          } else if (f1040StatusPaths.includes(path)) {
+                            f1040StatusPaths.forEach((p) => {
+                              if (p !== path) {
+                                nextData = setPath(nextData, p, false);
+                              }
+                            });
+                          }
+                        }
+                        return nextData;
+                      });
+                    }
+                  }}
+                />
               </div>
             )}
           </div>

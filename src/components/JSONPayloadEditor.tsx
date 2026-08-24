@@ -5,37 +5,36 @@ import { extractPaths, SchemaPath } from '../utils/pathResolver';
 import { Braces, AlertCircle, Copy, Check, Search } from 'lucide-react';
 
 interface JSONPayloadEditorProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   initialData: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onChange: (newData: any) => void;
   onSelectPath?: (path: string) => void;
 }
 
 export default function JSONPayloadEditor({ initialData, onChange, onSelectPath }: JSONPayloadEditorProps) {
   const [jsonText, setJsonText] = useState(JSON.stringify(initialData, null, 2));
-  const [error, setError] = useState<string | null>(null);
-  const [paths, setPaths] = useState<SchemaPath[]>([]);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Extract paths when initial data is resolved
-  useEffect(() => {
+  // Extract paths and syntax error dynamically from jsonText
+  const { paths, error } = (() => {
     try {
       const parsed = JSON.parse(jsonText);
-      setPaths(extractPaths(parsed));
-      setError(null);
-    } catch (e: any) {
-      // Keep previous paths but don't crash
+      return { paths: extractPaths(parsed), error: null };
+    } catch (e) {
+      const err = e as Error;
+      return { paths: [] as SchemaPath[], error: err.message || 'Invalid JSON syntax' };
     }
-  }, [jsonText]);
+  })();
 
   const handleTextChange = (text: string) => {
     setJsonText(text);
     try {
       const parsed = JSON.parse(text);
-      setError(null);
       onChange(parsed);
-    } catch (e: any) {
-      setError(e.message || 'Invalid JSON syntax');
+    } catch (e) {
+      // Syntax error is derived dynamically from jsonText
     }
   };
 

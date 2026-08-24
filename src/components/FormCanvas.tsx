@@ -23,13 +23,13 @@ interface Annotation {
 }
 
 interface FormCanvasProps {
-  template: 'w9' | 'f1040';
+  template: 'w9' | 'f1040' | 'w4' | 'w2' | '1099nec';
   annotations: Annotation[];
   onAddAnnotation: (newAnn: Annotation) => void;
   onUpdateAnnotation: (updated: Annotation) => void;
   selectedId: string | null;
   onSelectId: (id: string | null) => void;
-  jsonData: any;
+  jsonData: unknown;
 }
 
 export default function FormCanvas({
@@ -264,7 +264,15 @@ export default function FormCanvas({
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-400">Template Form:</span>
           <span className="text-xs font-bold text-teal-400 bg-teal-950/40 px-2 py-0.5 rounded border border-teal-900/30 uppercase">
-            {template === 'w9' ? 'IRS Form W-9' : 'IRS Form 1040'}
+            {template === 'w9' 
+              ? 'IRS Form W-9' 
+              : template === 'f1040' 
+              ? 'IRS Form 1040' 
+              : template === 'w4' 
+              ? 'IRS Form W-4' 
+              : template === 'w2' 
+              ? 'IRS Form W-2' 
+              : 'IRS Form 1099-NEC'}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -291,11 +299,21 @@ export default function FormCanvas({
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
-          style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
+          style={{ width: 680, height: 880, transform: `scale(${zoom})`, transformOrigin: 'top center' }}
           className="relative bg-white shadow-2xl overflow-hidden cursor-crosshair select-none transition-transform duration-100 flex-shrink-0"
         >
           {/* Base Mock Form SVG Graphics */}
-          {template === 'w9' ? <W9SvgTemplate /> : <Form1040SvgTemplate />}
+          {template === 'w9' ? (
+            <W9SvgTemplate />
+          ) : template === 'f1040' ? (
+            <Form1040SvgTemplate />
+          ) : template === 'w4' ? (
+            <FormW4SvgTemplate />
+          ) : template === 'w2' ? (
+            <FormW2SvgTemplate />
+          ) : (
+            <Form1099NecSvgTemplate />
+          )}
 
           {/* Render Active Annotations Overlays */}
           {annotations.map((ann) => {
@@ -655,6 +673,143 @@ function Form1040SvgTemplate() {
       <text x="25" y="545" fontFamily="Helvetica" fontSize="8" fontWeight="bold" fill="black">11  Adjusted gross income</text>
       <text x="480" y="545" fontFamily="Helvetica" fontSize="8" fontWeight="bold" fill="black">11</text>
       <line x1="20" y1="565" x2="660" y2="565" stroke="black" strokeWidth="0.8" />
+    </svg>
+  );
+}
+
+function FormW4SvgTemplate() {
+  return (
+    <svg id="tax-form-svg" width="680" height="880" viewBox="0 0 680 880" fill="none" xmlns="http://www.w3.org/2000/svg" className="border border-slate-300">
+      <rect width="680" height="880" fill="white" />
+      {/* Top segment header */}
+      <rect x="20" y="20" width="640" height="80" fill="#f8fafc" stroke="#000" strokeWidth="1.5" />
+      <text x="30" y="55" fontFamily="Helvetica" fontSize="16" fontWeight="bold" fill="black">Form W-4</text>
+      <text x="30" y="72" fontFamily="Helvetica" fontSize="8" fill="black">Employee's Withholding Certificate</text>
+      <text x="560" y="50" fontFamily="Helvetica" fontSize="9" fontWeight="bold" fill="black">Department of the Treasury</text>
+      <text x="560" y="62" fontFamily="Helvetica" fontSize="8" fill="black">Internal Revenue Service</text>
+
+      {/* Personal Info Segment */}
+      <line x1="20" y1="165" x2="660" y2="165" stroke="black" strokeWidth="1" />
+      <text x="25" y="140" fontFamily="Helvetica" fontSize="7.5" fontWeight="bold" fill="#334155">Your first name and middle initial</text>
+      <text x="350" y="140" fontFamily="Helvetica" fontSize="7.5" fontWeight="bold" fill="#334155">Last name</text>
+      <line x1="340" y1="125" x2="340" y2="165" stroke="black" strokeWidth="0.8" />
+
+      {/* SSN Box */}
+      <line x1="480" y1="125" x2="480" y2="165" stroke="black" strokeWidth="0.8" />
+      <text x="490" y="140" fontFamily="Helvetica" fontSize="7.5" fontWeight="bold" fill="#334155">Your Social Security Number</text>
+
+      {/* Address */}
+      <line x1="20" y1="210" x2="660" y2="210" stroke="black" strokeWidth="1" />
+      <text x="25" y="185" fontFamily="Helvetica" fontSize="7.5" fontWeight="bold" fill="#334155">Home address (number and street). If you have a P.O. box, see instructions.</text>
+
+      <line x1="20" y1="255" x2="660" y2="255" stroke="black" strokeWidth="1" />
+      <text x="25" y="230" fontFamily="Helvetica" fontSize="7.5" fontWeight="bold" fill="#334155">City, town, or post office, state, and ZIP code.</text>
+
+      {/* Filing Status checkboxes */}
+      <line x1="20" y1="340" x2="660" y2="340" stroke="black" strokeWidth="1" />
+      <text x="25" y="278" fontFamily="Helvetica" fontSize="8" fontWeight="bold" fill="black">Filing Status / Step 1 (c):</text>
+      
+      {/* Single */}
+      <rect x="35" y="308" width="10" height="10" stroke="black" strokeWidth="0.8" />
+      <text x="50" y="316" fontFamily="Helvetica" fontSize="7" fill="black">Single or Married filing separately</text>
+
+      {/* Married filing jointly */}
+      <rect x="260" y="308" width="10" height="10" stroke="black" strokeWidth="0.8" />
+      <text x="275" y="316" fontFamily="Helvetica" fontSize="7" fill="black">Married filing jointly</text>
+
+      {/* Head of household */}
+      <rect x="480" y="308" width="10" height="10" stroke="black" strokeWidth="0.8" />
+      <text x="495" y="316" fontFamily="Helvetica" fontSize="7" fill="black">Head of household</text>
+
+      {/* Steps 2-4 Mock */}
+      <rect x="20" y="360" width="640" height="280" stroke="black" strokeWidth="1.2" fill="none" />
+      <text x="30" y="385" fontFamily="Helvetica" fontSize="9" fontWeight="bold" fill="black">Steps 2-4: Adjustments & Multiple Jobs Mock Section</text>
+      <text x="35" y="415" fontFamily="Helvetica" fontSize="7.5" fill="#475569">Complete Steps 2-4 only if they apply to you. Otherwise, skip to Step 5.</text>
+
+      {/* Step 5 Signatures */}
+      <line x1="25" y1="735" x2="350" y2="735" stroke="black" strokeWidth="1" />
+      <text x="25" y="750" fontFamily="Helvetica" fontSize="8" fontWeight="bold" fill="black">Employee's Signature (Sign Here)</text>
+
+      <line x1="420" y1="735" x2="620" y2="735" stroke="black" strokeWidth="1" />
+      <text x="420" y="750" fontFamily="Helvetica" fontSize="8" fontWeight="bold" fill="black">Date</text>
+    </svg>
+  );
+}
+
+function FormW2SvgTemplate() {
+  return (
+    <svg id="tax-form-svg" width="680" height="880" viewBox="0 0 680 880" fill="none" xmlns="http://www.w3.org/2000/svg" className="border border-slate-300">
+      <rect width="680" height="880" fill="white" />
+      {/* Top segment header */}
+      <rect x="20" y="20" width="640" height="50" fill="#f8fafc" stroke="#000" strokeWidth="1.5" />
+      <text x="30" y="48" fontFamily="Helvetica" fontSize="16" fontWeight="bold" fill="black">Form W-2</text>
+      <text x="120" y="46" fontFamily="Helvetica" fontSize="9" fontWeight="bold" fill="black">Wage and Tax Statement</text>
+      <text x="560" y="48" fontFamily="Helvetica" fontSize="16" fontWeight="bold" fill="black">2025</text>
+
+      {/* Main Grid structure */}
+      <rect x="20" y="90" width="640" height="600" stroke="black" strokeWidth="1.2" fill="none" />
+      
+      {/* Horizontal divider lines */}
+      <line x1="20" y1="150" x2="660" y2="150" stroke="black" strokeWidth="0.8" />
+      <line x1="20" y1="210" x2="660" y2="210" stroke="black" strokeWidth="0.8" />
+      <line x1="20" y1="330" x2="660" y2="330" stroke="black" strokeWidth="0.8" />
+      <line x1="20" y1="390" x2="660" y2="390" stroke="black" strokeWidth="0.8" />
+      <line x1="20" y1="450" x2="660" y2="450" stroke="black" strokeWidth="0.8" />
+
+      {/* Vertical divider lines */}
+      <line x1="340" y1="90" x2="340" y2="690" stroke="black" strokeWidth="1" />
+
+      {/* Labels Left Columns (Moved up to y = grid_line + 11 to avoid overlap) */}
+      <text x="25" y="101" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">a  Employee's social security number</text>
+      <text x="25" y="161" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">b  Employer identification number (EIN)</text>
+      <text x="25" y="221" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">c  Employer's name, address, and ZIP code</text>
+      <text x="25" y="341" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">e  Employee's first name and initial, last name</text>
+      <text x="25" y="401" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">f  Employee's address and ZIP code</text>
+
+      {/* Labels Right Columns */}
+      <text x="345" y="101" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">1  Wages, tips, other compensation</text>
+      <text x="345" y="161" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">2  Federal income tax withheld</text>
+      <text x="345" y="221" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">3  Social security wages</text>
+      <text x="345" y="281" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">4  Social security tax withheld</text>
+      <line x1="340" y1="270" x2="660" y2="270" stroke="black" strokeWidth="0.8" />
+    </svg>
+  );
+}
+
+function Form1099NecSvgTemplate() {
+  return (
+    <svg id="tax-form-svg" width="680" height="880" viewBox="0 0 680 880" fill="none" xmlns="http://www.w3.org/2000/svg" className="border border-slate-300">
+      <rect width="680" height="880" fill="white" />
+      {/* Top segment header */}
+      <rect x="20" y="20" width="640" height="50" fill="#f8fafc" stroke="#000" strokeWidth="1.5" />
+      <text x="30" y="48" fontFamily="Helvetica" fontSize="16" fontWeight="bold" fill="black">Form 1099-NEC</text>
+      <text x="160" y="46" fontFamily="Helvetica" fontSize="9" fontWeight="bold" fill="black">Nonemployee Compensation</text>
+      <text x="560" y="48" fontFamily="Helvetica" fontSize="16" fontWeight="bold" fill="black">2025</text>
+
+      {/* Main Grid structure */}
+      <rect x="20" y="90" width="640" height="600" stroke="black" strokeWidth="1.2" fill="none" />
+      
+      {/* Horizontal divider lines */}
+      <line x1="20" y1="210" x2="660" y2="210" stroke="black" strokeWidth="0.8" />
+      <line x1="20" y1="270" x2="660" y2="270" stroke="black" strokeWidth="0.8" />
+      <line x1="20" y1="330" x2="660" y2="330" stroke="black" strokeWidth="0.8" />
+      <line x1="20" y1="390" x2="660" y2="390" stroke="black" strokeWidth="0.8" />
+
+      {/* Vertical divider lines */}
+      <line x1="340" y1="90" x2="340" y2="690" stroke="black" strokeWidth="1" />
+      <line x1="180" y1="210" x2="180" y2="270" stroke="black" strokeWidth="0.8" />
+
+      {/* Labels Left Columns (Moved up to y = grid_line + 11 to avoid overlap) */}
+      <text x="25" y="101" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">PAYER'S name, street address, city, state, ZIP code</text>
+      <text x="25" y="221" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">PAYER'S TIN</text>
+      <text x="185" y="221" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">RECIPIENT'S TIN</text>
+      <text x="25" y="281" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">RECIPIENT'S name</text>
+      <text x="25" y="341" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">Street address (including apt. no.)</text>
+
+      {/* Labels Right Columns */}
+      <text x="345" y="101" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">1  Nonemployee compensation</text>
+      <text x="345" y="221" fontFamily="Helvetica" fontSize="6.5" fontWeight="bold" fill="#334155">4  Federal income tax withheld</text>
+      <line x1="340" y1="210" x2="660" y2="210" stroke="black" strokeWidth="0.8" />
     </svg>
   );
 }
